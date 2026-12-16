@@ -415,10 +415,6 @@ button:disabled{cursor:not-allowed}
 <script>
 'use strict';
 /* =====================================================================
-   0. CONFIG — public values only. Never put the service-role key,
-   database password, VAPID PRIVATE key or Vault secrets in this file.
-   ===================================================================== */
-/* =====================================================================
 0. CONFIG — public values only. Never put the service-role key,
    database password, VAPID PRIVATE key or Vault secrets in this file.
    ===================================================================== */
@@ -427,7 +423,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const VAPID_PUBLIC_KEY = "BGckm0Vq86Z6a9psEiVpzyKFbzpMTRizr7H1CZzJisYnFqqkJTqHPKV7PaUziIzjB70jM4Atyy9-1UM8NGCOG2o";
 
 /* =====================================================================
-   1. CONSTANTS (mirror backend limits; the backend still enforces them)
+1. CONSTANTS (mirror backend limits; the backend still enforces them)
    ===================================================================== */
 const APP = Object.freeze({
   maxBodyLength: 10000, maxAttachmentBytes: 26214400, maxItems: 10,
@@ -450,7 +446,7 @@ const SCREENS = Object.freeze({
 });
 
 /* =====================================================================
-   2. CENTRAL STATE (memory only; never holds secrets)
+2. CENTRAL STATE (memory only; never holds secrets)
    ===================================================================== */
 const state = {
   // server-authoritative
@@ -471,7 +467,7 @@ const state = {
 let sb = null;
 
 /* =====================================================================
-   3. UTILITIES
+3. UTILITIES
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 function h(tag, attrs = {}, ...children) {
@@ -506,7 +502,7 @@ function isConfigured() {
   return /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes('YOUR_SUPABASE_URL')
     && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
 }
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = window.matchMedia('(prefers-color-scheme: reduce)');
 const coarsePointer = window.matchMedia('(pointer: coarse)');
 
 function toast(message, kind = 'info', ms = 3200) {
@@ -576,7 +572,7 @@ function formatDateTime(iso) { return new Date(iso).toLocaleString(undefined, { 
 function formatCountdown(ms) { if (ms <= 0) return 'less than a minute'; const m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; }
 
 /* =====================================================================
-   4. ICONS + BUILT-IN STICKERS (original artwork, rasterised to PNG on send)
+4. ICONS + BUILT-IN STICKERS (original artwork, rasterised to PNG on send)
    To add your own sticker files later, add entries like
    { id: 'my-cat', label: 'Cat', src: 'stickers/my-cat.png' } (PNG/WebP/GIF)
    and place the files in a "stickers" folder next to index.html.
@@ -630,7 +626,7 @@ async function stickerBlob(s) {
 }
 
 /* =====================================================================
-   5. CALCULATOR (no eval; independent of messaging)
+5. CALCULATOR (no eval; independent of messaging)
    ===================================================================== */
 const Calculator = (() => {
   const MAX_DIGITS = 15;
@@ -834,7 +830,7 @@ const Calculator = (() => {
 })();
 
 /* =====================================================================
-   6. OVERLAYS: sheets, confirm dialogs, lightbox
+6. OVERLAYS: sheets, confirm dialogs, lightbox
    ===================================================================== */
 const UI = (() => {
   const stack = [];
@@ -921,7 +917,7 @@ const Lightbox = (() => {
 })();
 
 /* =====================================================================
-   7. NAVIGATION  Calculator → Panel → Chat | Notes (History API)
+7. NAVIGATION  Calculator → Panel → Chat | Notes (History API)
    Fresh launch always starts at the locked calculator.
    ===================================================================== */
 const Nav = (() => {
@@ -970,7 +966,7 @@ const Nav = (() => {
 })();
 
 /* =====================================================================
-   8. AUTH / SESSION (Supabase Auth is the only identity source)
+8. AUTH / SESSION (Supabase Auth is the only identity source)
    ===================================================================== */
 const Auth = (() => {
   let currentUserId = null;
@@ -1012,7 +1008,7 @@ const Auth = (() => {
 })();
 
 /* =====================================================================
-   9. APP ORCHESTRATION
+9. APP ORCHESTRATION
    ===================================================================== */
 function stateBlock({ spinner = false, title = '', text = '', actions = [] } = {}) {
   return h('div', { class: 'state-block' }, spinner ? h('div', { class: 'spinner', 'aria-hidden': 'true' }) : null, title ? h('h2', { text: title }) : null, text ? h('p', { text }) : null, ...actions);
@@ -1071,7 +1067,7 @@ const Panel = {
 };
 
 /* =====================================================================
-   10. CONVERSATION DISCOVERY (never created by the client)
+10. CONVERSATION DISCOVERY (never created by the client)
    ===================================================================== */
 const Conversation = (() => {
   let loading = null;
@@ -1111,7 +1107,7 @@ const Conversation = (() => {
 })();
 
 /* =====================================================================
-   11. REALTIME — one PRIVATE channel "conversation:<id>"
+11. REALTIME — one PRIVATE channel "conversation:<id>"
    Postgres Changes (RLS-filtered) + Presence (online) + Broadcast (typing)
    ===================================================================== */
 const Realtime = (() => {
@@ -1176,7 +1172,7 @@ const Realtime = (() => {
 })();
 
 /* =====================================================================
-   12. PRIVATE STORAGE ACCESS — short-lived signed URLs, batched
+12. PRIVATE STORAGE ACCESS — short-lived signed URLs, batched
    ===================================================================== */
 const SignedUrls = (() => {
   const cache = new Map(); let queue = new Map(), timer = null;
@@ -1207,7 +1203,7 @@ const SignedUrls = (() => {
 })();
 
 /* =====================================================================
-   13. ATTACHMENT HELPERS — validation + authenticated upload with progress
+13. ATTACHMENT HELPERS — validation + authenticated upload with progress
    ===================================================================== */
 const Attach = (() => {
   function resolveMime(file) {
@@ -1266,7 +1262,7 @@ const Attach = (() => {
 })();
 
 /* =====================================================================
-   14. LAST SEEN (touch_last_seen RPC, throttled)
+14. LAST SEEN (touch_last_seen RPC, throttled)
    ===================================================================== */
 const LastSeen = (() => {
   let lastAt = 0, interval = null;
@@ -1281,7 +1277,7 @@ const LastSeen = (() => {
 })();
 
 /* =====================================================================
-   15. CHAT
+15. CHAT
    ===================================================================== */
 const Chat = (() => {
   let listEl, scrollEl, inputEl, sendBtn, active = false, stick = true, busy = false, reconciling = false, noticeDismissed = false;
@@ -1721,11 +1717,12 @@ const Chat = (() => {
       busy = false;
       if (error) { toast(friendlyError(error, 'Unable to edit message.'), 'error'); updateSend(); return; }
       upsert(data); state.editingMessage = null; inputEl.value = ''; autoresize(); renderContext();
+      inputEl.focus({ preventScroll: true });
       return;
     }
     inputEl.value = ''; autoresize(); updateSend(); Typing.stop();
     sendText(text);
-    if (!coarsePointer.matches) inputEl.focus();
+    inputEl.focus({ preventScroll: true });
   }
 
   /* ---------- message actions ---------- */
@@ -1822,6 +1819,9 @@ const Chat = (() => {
       maybeMarkSeen();
     }, { root: scrollEl, threshold: [0, 0.3, 0.6, 1] });
     scrollEl.addEventListener('scroll', () => { stick = isNearBottom(); if (stick) $('#newPill').hidden = true; if (scrollEl.scrollTop < 240) loadOlder(); }, { passive: true });
+    // Prevent Send button tap from blurring the input so the mobile keyboard stays open like WhatsApp
+    sendBtn.addEventListener('pointerdown', e => { if (!sendBtn.disabled) e.preventDefault(); });
+    sendBtn.addEventListener('mousedown', e => { if (!sendBtn.disabled) e.preventDefault(); });
     $('#chatComposer').addEventListener('submit', e => { e.preventDefault(); submit(); });
     inputEl.addEventListener('input', () => { autoresize(); updateSend(); if (!state.editingMessage) Typing.input(); });
     inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !coarsePointer.matches) { e.preventDefault(); submit(); } });
@@ -1848,7 +1848,7 @@ const Chat = (() => {
 })();
 
 /* =====================================================================
-   16. ATTACHMENT PICKING: validation → preview → Cancel / Send
+16. ATTACHMENT PICKING: validation → preview → Cancel / Send
    ===================================================================== */
 const Picker = (() => {
   let handle = null, sent = false;
@@ -1959,7 +1959,7 @@ const Picker = (() => {
 })();
 
 /* =====================================================================
-   17. NOTES (content only via open_note(); timers owned by the database)
+17. NOTES (content only via open_note(); timers owned by the database)
    ===================================================================== */
 const Notes = (() => {
   let dirty = false, saving = false, opening = false, loading = false, ticker = null;
@@ -2099,7 +2099,7 @@ const Notes = (() => {
 })();
 
 /* =====================================================================
-   18. WEB PUSH (service worker sw.js + register_push_subscription RPC)
+18. WEB PUSH (service worker sw.js + register_push_subscription RPC)
    ===================================================================== */
 const Push = (() => {
   let reg = null;
@@ -2152,7 +2152,7 @@ const Push = (() => {
 })();
 
 /* =====================================================================
-   19. CONNECTION, VIEWPORT, VISIBILITY
+19. CONNECTION, VIEWPORT, VISIBILITY
    ===================================================================== */
 const Connection = {
   render() {
@@ -2183,7 +2183,7 @@ function initVisibility() {
 }
 
 /* =====================================================================
-   20. GLOBAL EVENTS (delegation) + BOOT
+20. GLOBAL EVENTS (delegation) + BOOT
    ===================================================================== */
 function bindGlobalEvents() {
   document.addEventListener('click', e => {
