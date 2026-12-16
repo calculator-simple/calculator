@@ -16,7 +16,7 @@
   --bg:#f4f4f6;--surface:#fff;--surface-2:#efeff3;--text:#111114;--muted:#6c6c75;--border:rgba(17,17,20,.08);
   --accent:#2563eb;--accent-contrast:#fff;--accent-soft:rgba(37,99,235,.10);--danger:#d23b3b;--success:#1f9d55;
   --key:#fff;--key-fn:#e9e9ee;--key-op:#e8eefc;--key-op-text:#1d4ed8;
-  --mine:#dbe7ff;--mine-text:#0b1b3f;--seen:#0a84ff;
+  --mine:#dbe7ff;--mine-text:#0b1b3f;--seen:#0a84ff;--link:#0284c7;
   --shadow-sm:0 1px 2px rgba(0,0,0,.05);--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.07);
   --radius:20px;--radius-sm:12px;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -26,7 +26,7 @@
 @media (prefers-color-scheme:dark){:root{
   --bg:#0c0c0f;--surface:#16161b;--surface-2:#1f1f26;--text:#f2f2f5;--muted:#9a9aa5;--border:rgba(255,255,255,.08);
   --accent:#4f8cff;--accent-soft:rgba(79,140,255,.15);--key:#1c1c22;--key-fn:#2a2a32;--key-op:#1e2944;--key-op-text:#93b4ff;
-  --mine:#22335c;--mine-text:#eef3ff;--seen:#5ab8ff;
+  --mine:#22335c;--mine-text:#eef3ff;--seen:#5ab8ff;--link:#53bdeb;
   --shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
 }}
 *,*::before,*::after{box-sizing:border-box}
@@ -58,6 +58,11 @@ button:disabled{cursor:not-allowed}
 .icon-btn.small svg{width:18px;height:18px}
 .icon-btn .label{font-size:.95rem;font-weight:600}
 .shell-header{border-bottom:1px solid var(--border);background:var(--bg)}
+
+/* avatar */
+.avatar{width:36px;height:36px;border-radius:50%;flex:none;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.lg{width:84px;height:84px;font-size:1.9rem}
 
 /* calculator */
 .calc{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(16px + var(--sb))}
@@ -113,6 +118,7 @@ button:disabled{cursor:not-allowed}
 .btn-chip.primary{background:var(--accent);color:#fff}
 
 /* chat */
+.chat-head-user{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
 .chat-identity{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .chat-identity .topbar-title{flex:none}
 .chat-presence{font-size:.8rem;color:var(--muted);min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -126,15 +132,19 @@ button:disabled{cursor:not-allowed}
 .msg-list{display:flex;flex-direction:column;gap:3px}
 .list-status{padding:24px 8px}
 .day-sep{align-self:center;margin:12px 0 6px;padding:4px 12px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:.76rem;font-weight:600}
-.msg{display:flex;align-items:center;gap:4px;max-width:100%}
+.msg{position:relative;display:flex;align-items:center;gap:4px;max-width:100%;touch-action:pan-y}
 .msg.mine{flex-direction:row-reverse}
+.msg.has-reactions{margin-bottom:10px}
 .msg.flash .bubble{animation:flash 1.2s var(--ease)}
 @keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
-.bubble{max-width:min(80%,520px);padding:7px 10px 5px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);min-width:64px}
+.swipe-reply-badge{position:absolute;left:4px;width:32px;height:32px;border-radius:50%;background:var(--surface-2);color:var(--accent);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .12s,transform .12s}
+.swipe-reply-badge svg{width:17px;height:17px}
+.bubble{position:relative;max-width:min(80%,520px);padding:7px 10px 5px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);min-width:64px;will-change:transform}
 .msg.mine .bubble{background:var(--mine);color:var(--mine-text);border-color:transparent}
 .msg.kind-photo .bubble{padding:4px 4px 5px}
 .bubble.bare{background:none!important;border:0;box-shadow:none;padding:0}
 .text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.38;font-size:.98rem}
+.chat-link{color:var(--link);text-decoration:underline;word-break:break-all}
 .tombstone{margin:0;font-style:italic;color:var(--muted);font-size:.92rem}
 .meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:2px;font-size:.7rem;color:var(--muted);padding:0 2px}
 .msg.mine .meta{color:color-mix(in srgb,var(--mine-text) 60%,transparent)}
@@ -143,6 +153,10 @@ button:disabled{cursor:not-allowed}
 .ticks svg{width:16px;height:12px}
 .ticks.seen{color:var(--seen)}
 .failed-text{color:var(--danger);font-weight:600}
+.reactions-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;justify-content:flex-start}
+.msg.mine .reactions-row{justify-content:flex-end}
+.reaction-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);font-size:.78rem;line-height:1.2}
+.reaction-pill.mine{border-color:var(--accent);background:var(--accent-soft)}
 .msg-more{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);opacity:0;flex:none;transition:opacity .15s}
 .msg-more svg{width:18px;height:18px}
 .msg:hover .msg-more,.msg-more:focus-visible{opacity:1}
@@ -180,15 +194,17 @@ button:disabled{cursor:not-allowed}
 .send-btn{width:44px;height:44px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff}
 .send-btn svg{width:20px;height:20px}
 .send-btn:disabled{opacity:.4}
-.char-count{position:absolute;right:66px;bottom:calc(58px + var(--sb));font-size:.72rem;color:var(--muted)}
 
-/* overlays */
+/* overlays & reactions bar */
 .overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s var(--ease)}
 .overlay.show{opacity:1}
 .sheet{width:min(560px,100%);max-height:88dvh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:14px 16px calc(16px + var(--sb));box-shadow:var(--shadow);transform:translateY(24px);transition:transform .2s var(--ease)}
 .overlay.show .sheet{transform:none}
 @media (min-width:720px){.overlay{align-items:center}.sheet{border-radius:22px;padding-bottom:16px}}
 .sheet-title{font-weight:650;font-size:1.02rem;margin:4px 4px 12px}
+.emoji-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:10px;border-radius:16px;background:var(--surface-2)}
+.emoji-btn{width:42px;height:42px;border-radius:50%;font-size:1.45rem;display:inline-flex;align-items:center;justify-content:center;transition:transform .1s var(--ease),background-color .15s}
+.emoji-btn:hover,.emoji-btn.active{background:var(--accent-soft);transform:scale(1.12)}
 .sheet-actions{display:flex;flex-direction:column;gap:6px}
 .sheet-action{height:50px;border-radius:14px;background:var(--surface-2);font-weight:600;text-align:left;padding:0 16px;display:flex;align-items:center;gap:12px}
 .sheet-action svg{width:20px;height:20px;color:var(--accent)}
@@ -197,6 +213,15 @@ button:disabled{cursor:not-allowed}
 .confirm h2{margin:4px 4px 8px;font-size:1.08rem}
 .confirm p{margin:0 4px 16px;color:var(--muted);line-height:1.45;font-size:.94rem}
 .confirm-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.profile-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 4px}
+.setting-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);margin-top:6px}
+.setting-row-text{display:flex;flex-direction:column;gap:2px;text-align:left}
+.setting-row-title{font-weight:600;font-size:.95rem}
+.setting-row-sub{font-size:.8rem;color:var(--muted)}
+.toggle{width:46px;height:26px;border-radius:999px;background:var(--border);position:relative;flex:none;transition:background-color .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:transform .2s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(20px)}
 .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .preview-cell{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
 .preview-cell img{width:100%;height:100%;object-fit:cover}
@@ -305,6 +330,9 @@ button:disabled{cursor:not-allowed}
       <header class="topbar">
         <button class="icon-btn" type="button" data-action="back" aria-label="Back to calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h1 class="topbar-title" id="panelTitle" tabindex="-1">Panel</h1>
+        <button class="icon-btn" type="button" data-action="panic-lock" aria-label="Lock immediately" title="Quick Lock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
       </header>
       <div class="panel">
         <button class="panel-card" type="button" data-action="open-chat">
@@ -325,10 +353,16 @@ button:disabled{cursor:not-allowed}
     <div class="screen-inner">
       <header class="topbar shell-header">
         <button class="icon-btn" type="button" data-action="back" aria-label="Back to panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="chat-identity">
-          <h1 class="topbar-title" id="chatTitle" tabindex="-1">Chat</h1>
-          <div class="chat-presence" id="chatPresence" aria-live="polite"></div>
+        <div class="chat-head-user">
+          <div class="avatar" id="chatAvatar" aria-hidden="true"></div>
+          <div class="chat-identity">
+            <h1 class="topbar-title" id="chatTitle" tabindex="-1">Chat</h1>
+            <div class="chat-presence" id="chatPresence" aria-live="polite"></div>
+          </div>
         </div>
+        <button class="icon-btn" type="button" data-action="panic-lock" aria-label="Quick lock to calculator" title="Panic Lock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
         <button class="icon-btn" type="button" id="chatMenuBtn" data-action="chat-menu" aria-label="Chat options" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </header>
       <div class="shell-body" id="chatGate"></div>
@@ -354,6 +388,7 @@ button:disabled{cursor:not-allowed}
       <input type="file" id="inputCamera" accept="image/*" capture="environment" hidden>
       <input type="file" id="inputGallery" accept="image/*" multiple hidden>
       <input type="file" id="inputFile" hidden>
+      <input type="file" id="inputAvatar" accept="image/*" hidden>
     </div>
   </section>
 
@@ -415,27 +450,27 @@ button:disabled{cursor:not-allowed}
 <script>
 'use strict';
 /* =====================================================================
-0. CONFIG — public values only. Never put the service-role key,
-   database password, VAPID PRIVATE key or Vault secrets in this file.
+0. CONFIG
    ===================================================================== */
 const SUPABASE_URL = "https://zpybmmbcmvexxyloukhj.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpweWJtbWJjbXZleHh5bG91a2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NzAyMzgsImV4cCI6MjEwNjM0NjIzOH0.ats4V40OZ2lWtHqWW0vt0CNJ1Fdjrkt1ARf5Ks7kmmg";
 const VAPID_PUBLIC_KEY = "BGckm0Vq86Z6a9psEiVpzyKFbzpMTRizr7H1CZzJisYnFqqkJTqHPKV7PaUziIzjB70jM4Atyy9-1UM8NGCOG2o";
 
 /* =====================================================================
-1. CONSTANTS (mirror backend limits; the backend still enforces them)
+1. CONSTANTS
    ===================================================================== */
 const APP = Object.freeze({
   maxBodyLength: 10000, maxAttachmentBytes: 26214400, maxItems: 10,
-  maxNoteLength: 200000, bucket: 'chat-attachments', pageSize: 40,
-  signedUrlTtl: 300, accessSequence: '0216'
+  maxNoteLength: 200000, bucket: 'chat-attachments', avatarBucket: 'avatars',
+  pageSize: 40, signedUrlTtl: 300, accessSequence: '0216'
 });
+const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '🙏', '👍'];
 const PHOTO_MIME = new Set(['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','image/avif']);
 const STICKER_MIME = new Set(['image/webp','image/png','image/gif']);
 const EXT_MIME = Object.freeze({ jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif', heic:'image/heic', heif:'image/heif', avif:'image/avif', pdf:'application/pdf', txt:'text/plain' });
 const MIME_EXT = Object.freeze({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','image/avif':'avif','application/pdf':'pdf','text/plain':'txt' });
 const MIME_RE = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/;
-const MSG_COLS = 'id,seq,conversation_id,sender_id,kind,body,reply_to_message_id,client_message_id,created_at,delivered_at,seen_at,expires_at,edited_at,deleted_for_everyone_at,deleted_for_everyone';
+const MSG_COLS = 'id,seq,conversation_id,sender_id,kind,body,reply_to_message_id,client_message_id,created_at,delivered_at,seen_at,expires_at,edited_at,deleted_for_everyone_at,deleted_for_everyone,reactions';
 const ATT_COLS = 'id,message_id,conversation_id,kind,position,bucket_id,storage_path,original_name,mime_type,size_bytes,width,height,created_at';
 const NOTE_COLS = 'id,title,created_at,updated_at,first_opened_at,timer_started_at,expires_at';
 const SCREENS = Object.freeze({
@@ -446,18 +481,17 @@ const SCREENS = Object.freeze({
 });
 
 /* =====================================================================
-2. CENTRAL STATE (memory only; never holds secrets)
+2. CENTRAL STATE
    ===================================================================== */
 const state = {
-  // server-authoritative
-  session: null, user: null, conversation: null, partner: null,
+  session: null, user: null, myProfile: null, conversation: null, partner: null,
   messages: new Map(), notes: [], unreadCount: 0,
-  // UI
   currentScreen: 'home', currentSub: null, unlocked: false,
+  autoLockEnabled: localStorage.getItem('calc_auto_lock') !== '0',
+  suppressAutoLockUntil: 0,
   pending: new Map(), selected: { kind: null, items: [] },
   replyingTo: null, editingMessage: null, openNote: null,
   messagesLoaded: false, hasMoreOlder: true, loadingOlder: false,
-  // realtime / system
   realtimeChannel: null, realtimeStatus: 'idle',
   presence: { partnerOnline: false }, typing: { partnerTyping: false },
   auth: { status: 'loading', error: null },
@@ -484,7 +518,7 @@ function h(tag, attrs = {}, ...children) {
   }
   return n;
 }
-function svgEl(markup) { const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstElementChild; } // trusted constants only
+function svgEl(markup) { const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstElementChild; }
 function uuid() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16));
@@ -512,6 +546,53 @@ function toast(message, kind = 'info', ms = 3200) {
   setTimeout(() => { node.classList.remove('show'); setTimeout(() => node.remove(), 250); }, ms);
 }
 
+/* WhatsApp-style clickable link formatter (safe DOM nodes, zero innerHTML) */
+function renderLinkedText(text) {
+  const str = String(text || '');
+  const frag = document.createDocumentFragment();
+  const re = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+  let last = 0, match;
+  while ((match = re.exec(str)) !== null) {
+    if (match.index > last) frag.append(document.createTextNode(str.slice(last, match.index)));
+    let rawUrl = match[0];
+    let trail = '';
+    while (/[.,!?;:)\]]$/.test(rawUrl)) {
+      if (rawUrl.endsWith(')') && (rawUrl.match(/\(/g) || []).length >= (rawUrl.match(/\)/g) || []).length) break;
+      trail = rawUrl.slice(-1) + trail;
+      rawUrl = rawUrl.slice(0, -1);
+    }
+    const href = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+    frag.append(h('a', { href, target: '_blank', rel: 'noopener noreferrer', class: 'chat-link' }, rawUrl));
+    if (trail) frag.append(document.createTextNode(trail));
+    last = match.index + match[0].length;
+  }
+  if (last < str.length) frag.append(document.createTextNode(str.slice(last)));
+  return frag;
+}
+
+/* Avatar rendering helper */
+function paintAvatar(el, profile, fallbackLetter = '?') {
+  if (!el) return;
+  el.replaceChildren();
+  const name = (profile && profile.display_name) || fallbackLetter;
+  const initial = String(name).trim().charAt(0).toUpperCase() || '?';
+  if (profile && profile.avatar_url) {
+    const img = h('img', { src: profile.avatar_url, alt: '' });
+    img.addEventListener('error', () => { el.textContent = initial; });
+    el.append(img);
+  } else {
+    el.textContent = initial;
+  }
+}
+
+/* Pause auto-lock briefly when opening native file chooser */
+function allowFilePicker(inputEl) {
+  state.suppressAutoLockUntil = Date.now() + 60000;
+  const clear = () => { state.suppressAutoLockUntil = Date.now() + 1000; window.removeEventListener('focus', clear); };
+  window.addEventListener('focus', clear, { once: true });
+  inputEl.click();
+}
+
 const APP_ERRORS = {
   network: 'Connection problem. Check your internet and try again.',
   no_conversation: 'No conversation is set up for this account yet.',
@@ -537,7 +618,6 @@ const MESSAGE_ERRORS = [
   [/payload too large|exceeded the maximum|entity too large/i, 'This file is too large (max 25 MB).'],
   [/check constraint|violates/i, 'That wasn’t accepted. Please check it and try again.']
 ];
-/** Map technical errors to readable text. Technical details go to the console only. */
 function friendlyError(error, fallback = 'Something went wrong. Please try again.') {
   console.error(error);
   if (error && error.appCode && APP_ERRORS[error.appCode]) return APP_ERRORS[error.appCode];
@@ -550,7 +630,6 @@ function friendlyError(error, fallback = 'Something went wrong. Please try again
   return fallback;
 }
 
-/* time formatting (locale-aware) */
 const fmtTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 function dayKeyOf(d) { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 function dayLabel(d) {
@@ -572,10 +651,7 @@ function formatDateTime(iso) { return new Date(iso).toLocaleString(undefined, { 
 function formatCountdown(ms) { if (ms <= 0) return 'less than a minute'; const m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; }
 
 /* =====================================================================
-4. ICONS + BUILT-IN STICKERS (original artwork, rasterised to PNG on send)
-   To add your own sticker files later, add entries like
-   { id: 'my-cat', label: 'Cat', src: 'stickers/my-cat.png' } (PNG/WebP/GIF)
-   and place the files in a "stickers" folder next to index.html.
+4. ICONS + STICKERS
    ===================================================================== */
 const ICON = {
   check: '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M2 6.5l3 3 9-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -584,6 +660,7 @@ const ICON = {
   file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>'
 };
@@ -626,11 +703,10 @@ async function stickerBlob(s) {
 }
 
 /* =====================================================================
-5. CALCULATOR (no eval; independent of messaging)
+5. CALCULATOR (with Panic Camouflage support)
    ===================================================================== */
 const Calculator = (() => {
   const MAX_DIGITS = 15;
-  // tokens: {t:'num',d,neg} {t:'op',v} {t:'lp',neg} {t:'rp'} {t:'pct'}
   let tokens = [], justEvaluated = false, lastResult = null, repeat = null, errorText = null, exprLine = '';
   let exprEl, mainEl, hooks = {};
   class CalcError extends Error { constructor(code) { super(code); this.code = code; } }
@@ -659,7 +735,7 @@ const Calculator = (() => {
   function formatInput(d) {
     if (d.includes('e')) return formatResult(Number(d));
     const [i, f] = d.split('.');
-    const intPart = (i.length > 1 && i.startsWith('0')) ? i : group(i); // keep typed leading zeros (e.g. 0216)
+    const intPart = (i.length > 1 && i.startsWith('0')) ? i : group(i);
     return intPart + (f !== undefined ? '.' + f : '');
   }
   function render(list) {
@@ -679,7 +755,7 @@ const Calculator = (() => {
       let l = term();
       while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
         const op = list[pos++].v, r = term();
-        const rv = r.pct ? l.v * r.v : r.v; // a ± b%  =>  a ± a·b/100
+        const rv = r.pct ? l.v * r.v : r.v;
         l = { v: op === '+' ? l.v + rv : l.v - rv, pct: false };
       }
       return l;
@@ -777,7 +853,6 @@ const Calculator = (() => {
       try { const before = lastResult; const v = applyOp(before, repeat.op, repeat.operand); exprLine = `${formatResult(before)} ${OP[repeat.op]} ${formatResult(repeat.operand)} =`; setResult(v); } catch (e) { fail(e); }
       return;
     }
-    // Checked on the raw typed token BEFORE numeric parsing, so "0216" ≠ "216".
     const access = tokens.length === 1 && tokens[0].t === 'num' && !tokens[0].neg && tokens[0].d === APP.accessSequence;
     const w = completed(tokens);
     if (!w.length) return;
@@ -797,6 +872,19 @@ const Calculator = (() => {
     mainEl.classList.toggle('is-xlong', errorText === null && main.length > 18);
     mainEl.scrollLeft = mainEl.scrollWidth;
     exprEl.textContent = justEvaluated ? exprLine : preview();
+  }
+  function setDecoy() {
+    const pairs = [
+      ['125 + 48 =', 173],
+      ['840 × 12 =', 10080],
+      ['450 ÷ 18 =', 25],
+      ['2,400 − 675 =', 1725]
+    ];
+    const [expr, val] = pairs[Math.floor(Math.random() * pairs.length)];
+    reset();
+    exprLine = expr;
+    setResult(val);
+    paint();
   }
   function press(key) {
     if (hooks.onInput) hooks.onInput(key);
@@ -826,11 +914,11 @@ const Calculator = (() => {
     });
     paint();
   }
-  return { mount };
+  return { mount, setDecoy };
 })();
 
 /* =====================================================================
-6. OVERLAYS: sheets, confirm dialogs, lightbox
+6. OVERLAYS
    ===================================================================== */
 const UI = (() => {
   const stack = [];
@@ -857,7 +945,7 @@ const UI = (() => {
   function closeAll() { stack.slice().reverse().forEach(close); }
   function closeTop() { if (stack.length) { close(stack[stack.length - 1]); return true; } return false; }
   function isOpen() { return stack.length > 0; }
-  function actionSheet({ title, items }) {
+  function actionSheet({ title, headerNode = null, items }) {
     let handle;
     const list = h('div', { class: 'sheet-actions' });
     for (const it of items) {
@@ -867,7 +955,8 @@ const UI = (() => {
     }
     const cancel = h('button', { class: 'sheet-action cancel', type: 'button' }, 'Cancel');
     cancel.addEventListener('click', () => handle.close());
-    handle = open(h('div', {}, title ? h('div', { class: 'sheet-title', text: title }) : null, list, cancel), { label: title || 'Actions' });
+    handle = open(h('div', {}, title ? h('div', { class: 'sheet-title', text: title }) : null, headerNode, list, cancel), { label: title || 'Actions' });
+    return handle;
   }
   function confirm({ title, text, confirmLabel = 'OK', danger = false }) {
     return new Promise(resolve => {
@@ -917,8 +1006,7 @@ const Lightbox = (() => {
 })();
 
 /* =====================================================================
-7. NAVIGATION  Calculator → Panel → Chat | Notes (History API)
-   Fresh launch always starts at the locked calculator.
+7. NAVIGATION
    ===================================================================== */
 const Nav = (() => {
   function show(name, sub = null, { focus = false } = {}) {
@@ -951,7 +1039,11 @@ const Nav = (() => {
     else { history.replaceState({ screen: target, sub }, ''); show(target, sub, { focus: true }); }
   }
   function back() { if (state.currentSub || SCREENS[state.currentScreen].parent) history.back(); }
-  function goHome() { history.replaceState({ screen: 'home' }, ''); show('home'); }
+  function goHome({ decoy = false } = {}) {
+    if (decoy) Calculator.setDecoy();
+    history.replaceState({ screen: 'home' }, '');
+    show('home');
+  }
   function init() {
     history.replaceState({ screen: 'home' }, '');
     show('home');
@@ -966,7 +1058,7 @@ const Nav = (() => {
 })();
 
 /* =====================================================================
-8. AUTH / SESSION (Supabase Auth is the only identity source)
+8. AUTH / SESSION
    ===================================================================== */
 const Auth = (() => {
   let currentUserId = null;
@@ -977,7 +1069,6 @@ const Auth = (() => {
     try {
       if (!sb) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-        // Never await Supabase calls inside this callback.
         sb.auth.onAuthStateChange((event, session) => applySession(session, event));
       }
       const { data, error } = await sb.auth.getSession();
@@ -1037,7 +1128,7 @@ const App = {
   },
   onSignedOut() {
     Realtime.disconnect(); Chat.reset(); Notes.reset(); SignedUrls.clear();
-    state.conversation = null; state.partner = null; state.unreadCount = 0;
+    state.conversation = null; state.partner = null; state.myProfile = null; state.unreadCount = 0;
     Panel.renderBadge(); Chat.renderHeader();
   },
   enterCurrent() {
@@ -1057,7 +1148,7 @@ const App = {
 const Panel = {
   async enter() {
     if (state.auth.status !== 'signed_in') return;
-    try { await Conversation.load(); Chat.refreshUnread(); } catch (e) { console.error(e); } // details shown inside Chat
+    try { await Conversation.load(); Chat.refreshUnread(); } catch (e) { console.error(e); }
   },
   renderBadge() {
     const b = $('#chatBadge'), n = state.unreadCount;
@@ -1067,7 +1158,7 @@ const Panel = {
 };
 
 /* =====================================================================
-10. CONVERSATION DISCOVERY (never created by the client)
+10. CONVERSATION & PROFILES
    ===================================================================== */
 const Conversation = (() => {
   let loading = null;
@@ -1086,11 +1177,12 @@ const Conversation = (() => {
     if (e2) throw e2;
     const partnerId = (members || []).map(m => m.user_id).find(id => id !== uid);
     if (!partnerId) throw codeError('no_partner');
-    const { data: profiles, error: e3 } = await sb.from('profiles').select('id,display_name,last_seen_at').in('id', [uid, partnerId]);
+    const { data: profiles, error: e3 } = await sb.from('profiles').select('id,display_name,last_seen_at,avatar_url').in('id', [uid, partnerId]);
     if (e3) throw e3;
     if (!state.user || state.user.id !== uid) throw codeError('auth');
     state.conversation = { id: convId };
-    state.partner = (profiles || []).find(p => p.id === partnerId) || { id: partnerId, display_name: '', last_seen_at: null };
+    state.myProfile = (profiles || []).find(p => p.id === uid) || { id: uid, display_name: '', avatar_url: null };
+    state.partner = (profiles || []).find(p => p.id === partnerId) || { id: partnerId, display_name: '', last_seen_at: null, avatar_url: null };
     Chat.renderHeader();
     Realtime.connect();
     LastSeen.start();
@@ -1100,15 +1192,47 @@ const Conversation = (() => {
   }
   async function refreshPartner() {
     if (!state.partner) return;
-    const { data } = await sb.from('profiles').select('id,display_name,last_seen_at').eq('id', state.partner.id).maybeSingle();
+    const { data } = await sb.from('profiles').select('id,display_name,last_seen_at,avatar_url').eq('id', state.partner.id).maybeSingle();
     if (data) { state.partner = data; Chat.renderHeader(); }
   }
-  return { load, refreshPartner };
+  async function compressAvatar(file) {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    try {
+      img.src = url;
+      await img.decode();
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      return await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('Compression failed'))), 'image/jpeg', 0.82));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  async function updateMyAvatar(file) {
+    if (!state.user) return;
+    const blob = await compressAvatar(file);
+    const path = `${state.user.id}/avatar.jpg`;
+    const { error: upErr } = await sb.storage.from(APP.avatarBucket).upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (upErr) throw upErr;
+    const { data: pub } = sb.storage.from(APP.avatarBucket).getPublicUrl(path);
+    const freshUrl = `${pub.publicUrl}?t=${Date.now()}`;
+    const { error: dbErr } = await sb.from('profiles').update({ avatar_url: freshUrl }).eq('id', state.user.id);
+    if (dbErr) throw dbErr;
+    if (!state.myProfile) state.myProfile = { id: state.user.id };
+    state.myProfile.avatar_url = freshUrl;
+    return freshUrl;
+  }
+  return { load, refreshPartner, updateMyAvatar };
 })();
 
 /* =====================================================================
-11. REALTIME — one PRIVATE channel "conversation:<id>"
-   Postgres Changes (RLS-filtered) + Presence (online) + Broadcast (typing)
+11. REALTIME
    ===================================================================== */
 const Realtime = (() => {
   let channel = null, typingTimer = null, offlineCheck = null;
@@ -1172,7 +1296,7 @@ const Realtime = (() => {
 })();
 
 /* =====================================================================
-12. PRIVATE STORAGE ACCESS — short-lived signed URLs, batched
+12. PRIVATE STORAGE ACCESS
    ===================================================================== */
 const SignedUrls = (() => {
   const cache = new Map(); let queue = new Map(), timer = null;
@@ -1203,7 +1327,7 @@ const SignedUrls = (() => {
 })();
 
 /* =====================================================================
-13. ATTACHMENT HELPERS — validation + authenticated upload with progress
+13. ATTACHMENT HELPERS
    ===================================================================== */
 const Attach = (() => {
   function resolveMime(file) {
@@ -1224,7 +1348,7 @@ const Attach = (() => {
     return MIME_EXT[item.mime] || 'bin';
   }
   async function imageSize(file) {
-    try { if ('createImageBitmap' in window) { const b = await createImageBitmap(file); const r = { width: b.width, height: b.height }; if (b.close) b.close(); return r; } } catch { /* e.g. HEIC on non-Safari */ }
+    try { if ('createImageBitmap' in window) { const b = await createImageBitmap(file); const r = { width: b.width, height: b.height }; if (b.close) b.close(); return r; } } catch {}
     return null;
   }
   async function makeItem(blob, name, mime) {
@@ -1233,7 +1357,6 @@ const Attach = (() => {
     return item;
   }
   function revoke(items) { (items || []).forEach(i => { if (i.previewUrl) { URL.revokeObjectURL(i.previewUrl); i.previewUrl = null; } }); }
-  // Direct authenticated POST to the Storage API (same call the SDK makes) so we can report progress.
   async function upload(path, blob, contentType, onProgress) {
     const { data } = await sb.auth.getSession();
     const token = data && data.session && data.session.access_token;
@@ -1262,7 +1385,7 @@ const Attach = (() => {
 })();
 
 /* =====================================================================
-14. LAST SEEN (touch_last_seen RPC, throttled)
+14. LAST SEEN
    ===================================================================== */
 const LastSeen = (() => {
   let lastAt = 0, interval = null;
@@ -1277,7 +1400,7 @@ const LastSeen = (() => {
 })();
 
 /* =====================================================================
-15. CHAT
+15. CHAT (with Swipe-to-Reply, Emoji Reactions, Clickable Links, Profile)
    ===================================================================== */
 const Chat = (() => {
   let listEl, scrollEl, inputEl, sendBtn, active = false, stick = true, busy = false, reconciling = false, noticeDismissed = false;
@@ -1288,8 +1411,13 @@ const Chat = (() => {
 
   /* ---------- header / notice ---------- */
   function renderHeader() {
-    const title = $('#chatTitle'), pres = $('#chatPresence');
-    if (!state.partner || state.auth.status !== 'signed_in') { title.textContent = 'Chat'; pres.textContent = ''; pres.classList.remove('online'); return; }
+    const title = $('#chatTitle'), pres = $('#chatPresence'), av = $('#chatAvatar');
+    if (!state.partner || state.auth.status !== 'signed_in') {
+      title.textContent = 'Chat'; pres.textContent = ''; pres.classList.remove('online');
+      if (av) av.hidden = true;
+      return;
+    }
+    if (av) { av.hidden = false; paintAvatar(av, state.partner, 'C'); }
     title.textContent = state.partner.display_name || 'Chat';
     let t;
     if (state.typing.partnerTyping) t = 'typing…';
@@ -1386,13 +1514,43 @@ const Chat = (() => {
     const s = h('span', { class: `ticks${seen ? ' seen' : ''}`, role: 'img', 'aria-label': seen ? 'Seen' : del ? 'Delivered' : 'Sent' });
     s.append(svgEl(seen || del ? ICON.checks : ICON.check)); return s;
   }
+  function renderReactions(m) {
+    const raw = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+    const entries = Object.entries(raw).filter(([, em]) => Boolean(em));
+    if (!entries.length) return null;
+    const counts = new Map();
+    for (const [uid, em] of entries) {
+      if (!counts.has(em)) counts.set(em, { count: 0, isMine: false });
+      const info = counts.get(em);
+      info.count++;
+      if (uid === me()) info.isMine = true;
+    }
+    const row = h('div', { class: 'reactions-row' });
+    for (const [em, info] of counts.entries()) {
+      const btn = h('button', {
+        class: `reaction-pill${info.isMine ? ' mine' : ''}`,
+        type: 'button',
+        'data-action': 'toggle-reaction',
+        'data-mid': m.id,
+        'data-emoji': em,
+        'aria-label': `Reaction ${em}`
+      }, em, info.count > 1 ? ` ${info.count}` : '');
+      row.append(btn);
+    }
+    return row;
+  }
   function renderMessageEl(m) {
     const mine = m.sender_id === me(), deleted = Boolean(m.deleted_for_everyone_at), d = new Date(m.created_at);
-    const el = h('div', { class: `msg ${mine ? 'mine' : 'theirs'} kind-${deleted ? 'deleted' : m.kind}`, 'data-id': m.id, 'data-seq': m.seq, 'data-day': dayKeyOf(d), 'data-ts': m.created_at });
+    const reacRow = !deleted ? renderReactions(m) : null;
+    const el = h('div', {
+      class: `msg ${mine ? 'mine' : 'theirs'} kind-${deleted ? 'deleted' : m.kind}${reacRow ? ' has-reactions' : ''}`,
+      'data-id': m.id, 'data-seq': m.seq, 'data-day': dayKeyOf(d), 'data-ts': m.created_at
+    });
+    if (!deleted) el.append(h('div', { class: 'swipe-reply-badge', 'aria-hidden': 'true' }, svgEl(ICON.reply)));
     const bubble = h('div', { class: `bubble${!deleted && m.kind === 'sticker' ? ' bare' : ''}` });
     if (!deleted && m.reply_to_message_id) bubble.append(renderQuote(m.reply_to_message_id));
     if (deleted) bubble.append(h('p', { class: 'tombstone', text: 'This message was deleted' }));
-    else if (m.kind === 'text') bubble.append(h('p', { class: 'text', text: m.body || '' }));
+    else if (m.kind === 'text') bubble.append(h('p', { class: 'text' }, renderLinkedText(m.body || '')));
     else if (m.kind === 'photo') bubble.append(renderGallery(m));
     else if (m.kind === 'sticker') bubble.append(renderStickers(m));
     else bubble.append(renderFile(m));
@@ -1400,7 +1558,9 @@ const Chat = (() => {
     if (m.edited_at && !deleted) meta.append(h('span', { text: 'edited' }));
     meta.append(h('time', { datetime: m.created_at, text: fmtTime.format(d) }));
     if (mine && !deleted) meta.append(ticks(m));
-    bubble.append(meta); el.append(bubble);
+    bubble.append(meta);
+    if (reacRow) bubble.append(reacRow);
+    el.append(bubble);
     if (!deleted) el.append(h('button', { class: 'msg-more', type: 'button', 'data-action': 'msg-more', 'aria-label': 'Message actions' }, svgEl(ICON.dots)));
     return el;
   }
@@ -1422,7 +1582,7 @@ const Chat = (() => {
       const by = new Map(); for (const a of data || []) { if (!by.has(a.message_id)) by.set(a.message_id, []); by.get(a.message_id).push(a); }
       need.forEach(r => { r.attachments = by.get(r.id) || []; });
     }
-    rows.forEach(r => { if (!r.attachments) r.attachments = []; });
+    rows.forEach(r => { if (!r.attachments) r.attachments = []; if (!r.reactions) r.reactions = {}; });
     const ids = [...new Set(rows.map(r => r.reply_to_message_id).filter(id => id && !state.messages.has(id) && !replyCache.has(id) && !rows.some(x => x.id === id)))];
     if (ids.length) {
       const { data, error } = await sb.from('messages').select(MSG_COLS).in('id', ids);
@@ -1432,7 +1592,7 @@ const Chat = (() => {
   function upsert(row) {
     const ex = state.messages.get(row.id);
     if (ex) {
-      Object.assign(ex, row, { attachments: row.attachments || ex.attachments });
+      Object.assign(ex, row, { attachments: row.attachments || ex.attachments, reactions: row.reactions || {} });
       if (ex.deleted_for_everyone_at) ex.attachments = [];
       if (isExpired(ex.expires_at)) { remove(ex.id); return; }
       refreshEl(ex); refreshQuotesFor(ex.id);
@@ -1442,6 +1602,7 @@ const Chat = (() => {
     }
     if (isExpired(row.expires_at)) return;
     if (!row.attachments) row.attachments = [];
+    if (!row.reactions) row.reactions = {};
     state.messages.set(row.id, row);
     const el = renderMessageEl(row); els.set(row.id, el);
     insertConfirmedEl(el, row.seq); observeSeen(el, row);
@@ -1521,7 +1682,11 @@ const Chat = (() => {
       added.forEach(matchPending);
       await hydrate(added);
       const wasStick = stick;
-      for (const r of live) { const ex = state.messages.get(r.id); if (!ex || FIELDS.some(k => ex[k] !== r[k])) upsert(r); }
+      for (const r of live) {
+        const ex = state.messages.get(r.id);
+        const reacChanged = ex && JSON.stringify(ex.reactions || {}) !== JSON.stringify(r.reactions || {});
+        if (!ex || reacChanged || FIELDS.some(k => ex[k] !== r[k])) upsert(r);
+      }
       normalizeSeparators();
       if (wasStick && active) scrollToBottom();
       scheduleDelivered(maxUndeliveredSeq());
@@ -1605,7 +1770,7 @@ const Chat = (() => {
     if (next === Infinity) return;
     expiryTimer = setTimeout(sweepExpired, Math.min(Math.max(0, next - serverNow()) + 250, 2147000000));
   }
-  function sweepExpired() { for (const m of [...state.messages.values()]) if (isExpired(m.expires_at)) remove(m.id); scheduleExpiry(); } // mirrors server expires_at; server RLS already hides them
+  function sweepExpired() { for (const m of [...state.messages.values()]) if (isExpired(m.expires_at)) remove(m.id); scheduleExpiry(); }
 
   /* ---------- sending ---------- */
   function renderPendingEl(p) {
@@ -1613,7 +1778,7 @@ const Chat = (() => {
     const el = h('div', { class: `msg mine pending kind-${p.kind}`, 'data-cid': p.cid, 'data-day': dayKeyOf(now), 'data-ts': now.toISOString() });
     const bubble = h('div', { class: `bubble${p.kind === 'sticker' ? ' bare' : ''}` });
     if (p.replyTo) bubble.append(renderQuote(p.replyTo));
-    if (p.kind === 'text') bubble.append(h('p', { class: 'text', text: p.body }));
+    if (p.kind === 'text') bubble.append(h('p', { class: 'text' }, renderLinkedText(p.body)));
     else if (p.kind === 'photo') { const g = h('div', { class: `gallery${p.items.length === 1 ? ' single' : ''}`, style: `grid-template-columns:repeat(${galleryCols(p.items.length)},1fr)` }); p.items.forEach(it => g.append(h('div', { class: 'thumb loaded' }, it.previewUrl ? h('img', { src: it.previewUrl, alt: '' }) : null))); bubble.append(g); }
     else if (p.kind === 'sticker') { const w = h('div', { class: 'stickers' }); p.items.forEach(it => w.append(h('div', { class: 'sticker-img loaded' }, h('img', { src: it.previewUrl, alt: '' })))); bubble.append(w); }
     else { const it = p.items[0]; bubble.append(fileCard(it.name, `${formatBytes(it.size)} · ${it.mime}`)); }
@@ -1691,6 +1856,13 @@ const Chat = (() => {
   const Typing = { last: 0, on: false, timer: null,
     input() { if (!inputEl.value) return this.stop(); const now = Date.now(); if (!this.on || now - this.last > 2500) { Realtime.sendTyping(true); this.last = now; this.on = true; } clearTimeout(this.timer); this.timer = setTimeout(() => this.stop(), 3000); },
     stop() { clearTimeout(this.timer); if (this.on) { Realtime.sendTyping(false); this.on = false; } } };
+  function startReply(m) {
+    if (!m || m.deleted_for_everyone_at || isExpired(m.expires_at)) return;
+    state.editingMessage = null;
+    state.replyingTo = m;
+    renderContext();
+    inputEl.focus();
+  }
   function renderContext() {
     const box = $('#composerContext'), r = state.replyingTo, ed = state.editingMessage;
     if (!r && !ed) { box.hidden = true; box.replaceChildren(); updateSend(); return; }
@@ -1725,16 +1897,47 @@ const Chat = (() => {
     inputEl.focus({ preventScroll: true });
   }
 
-  /* ---------- message actions ---------- */
+  /* ---------- reactions & message actions ---------- */
+  async function toggleReaction(id, emoji) {
+    const m = state.messages.get(id);
+    if (!m || m.deleted_for_everyone_at || isExpired(m.expires_at)) return;
+    const uid = me();
+    const prev = { ...(m.reactions || {}) };
+    const next = { ...prev };
+    if (next[uid] === emoji) delete next[uid];
+    else next[uid] = emoji;
+    m.reactions = next;
+    refreshEl(m);
+    const { data, error } = await sb.rpc('toggle_message_reaction', { p_message_id: id, p_emoji: emoji });
+    if (error) {
+      m.reactions = prev;
+      refreshEl(m);
+      toast(friendlyError(error, 'Unable to react.'), 'error');
+    } else if (data) {
+      m.reactions = data;
+      refreshEl(m);
+    }
+  }
   function openActions(id) {
     if (UI.isOpen()) return;
     const m = state.messages.get(id);
     if (!m || m.deleted_for_everyone_at || isExpired(m.expires_at)) return;
     const mine = m.sender_id === me();
-    const items = [{ label: 'Reply', onSelect: () => { state.editingMessage = null; state.replyingTo = m; renderContext(); inputEl.focus(); } }];
+    const myEmoji = m.reactions && m.reactions[me()];
+    let sheetHandle;
+    const emojiBar = h('div', { class: 'emoji-bar', role: 'group', 'aria-label': 'React' });
+    for (const em of REACTION_EMOJIS) {
+      const btn = h('button', { class: `emoji-btn${myEmoji === em ? ' active' : ''}`, type: 'button', 'aria-label': `React ${em}` }, em);
+      btn.addEventListener('click', () => {
+        if (sheetHandle) sheetHandle.close();
+        toggleReaction(m.id, em);
+      });
+      emojiBar.append(btn);
+    }
+    const items = [{ label: 'Reply', onSelect: () => startReply(m) }];
     if (mine && m.kind === 'text') items.push({ label: 'Edit', onSelect: () => { state.replyingTo = null; state.editingMessage = m; inputEl.value = m.body || ''; autoresize(); renderContext(); inputEl.focus(); } });
     if (mine) items.push({ label: 'Delete for everyone', danger: true, onSelect: () => deleteForEveryone(m) });
-    UI.actionSheet({ items });
+    sheetHandle = UI.actionSheet({ headerNode: emojiBar, items });
   }
   async function deleteForEveryone(m) {
     const ok = await UI.confirm({ title: 'Delete for everyone?', text: 'Both of you will see “This message was deleted” instead.', confirmLabel: 'Delete', danger: true });
@@ -1750,18 +1953,81 @@ const Chat = (() => {
     if (error) { toast(friendlyError(error, 'Unable to clear chat.'), 'error'); return; }
     cancelContext(); replyCache.clear(); await loadInitial(); refreshUnread(); toast('Chat cleared');
   }
+  function openProfileSettings() {
+    let handle;
+    const build = () => {
+      const avEl = h('div', { class: 'avatar lg' });
+      paintAvatar(avEl, state.myProfile, 'U');
+      const changeBtn = h('button', { class: 'btn btn-primary', type: 'button' }, 'Change Profile Photo');
+      changeBtn.addEventListener('click', () => {
+        const inp = $('#inputAvatar');
+        inp.onchange = async e => {
+          const f = e.target.files && e.target.files[0];
+          inp.value = '';
+          if (!f) return;
+          changeBtn.disabled = true; changeBtn.textContent = 'Uploading…';
+          try {
+            await Conversation.updateMyAvatar(f);
+            toast('Profile photo updated', 'success');
+            if (handle) handle.panel.replaceChildren(build());
+          } catch (err) {
+            toast(friendlyError(err, 'Unable to update photo.'), 'error');
+            changeBtn.disabled = false; changeBtn.textContent = 'Change Profile Photo';
+          }
+        };
+        allowFilePicker(inp);
+      });
+
+      const toggleBtn = h('button', {
+        class: `toggle${state.autoLockEnabled ? ' on' : ''}`,
+        type: 'button',
+        role: 'switch',
+        'aria-checked': String(state.autoLockEnabled),
+        'aria-label': 'Auto-Lock when app is minimized'
+      });
+      toggleBtn.addEventListener('click', () => {
+        state.autoLockEnabled = !state.autoLockEnabled;
+        localStorage.setItem('calc_auto_lock', state.autoLockEnabled ? '1' : '0');
+        toggleBtn.classList.toggle('on', state.autoLockEnabled);
+        toggleBtn.setAttribute('aria-checked', String(state.autoLockEnabled));
+      });
+
+      const closeBtn = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Done');
+      closeBtn.addEventListener('click', () => handle && handle.close());
+
+      return h('div', {},
+        h('div', { class: 'sheet-title', text: 'Profile & Privacy Settings' }),
+        h('div', { class: 'profile-box' },
+          avEl,
+          h('div', { style: 'font-weight:650;font-size:1.05rem', text: (state.myProfile && state.myProfile.display_name) || 'My Profile' }),
+          changeBtn
+        ),
+        h('div', { class: 'setting-row' },
+          h('div', { class: 'setting-row-text' },
+            h('span', { class: 'setting-row-title', text: 'Auto-Lock on Minimize' }),
+            h('span', { class: 'setting-row-sub', text: 'Switch back to Calculator when leaving app' })
+          ),
+          toggleBtn
+        ),
+        h('div', { class: 'confirm-actions' }, closeBtn)
+      );
+    };
+    handle = UI.open(build(), { label: 'Profile & Privacy Settings' });
+  }
   function openMenu() {
     if (!state.conversation) return;
     UI.actionSheet({ items: [
+      { label: 'Profile & Settings', onSelect: () => openProfileSettings() },
       { label: 'Notifications', onSelect: () => Push.showSettings() },
+      { label: 'Panic Lock Now', onSelect: () => Nav.goHome({ decoy: true }) },
       { label: 'Clear chat', danger: true, onSelect: () => clearChat() }
     ] });
   }
   function openAttachMenu() {
     UI.actionSheet({ title: 'Send', items: [
-      { label: 'Camera', icon: ICON.camera, onSelect: () => $('#inputCamera').click() },
-      { label: 'Gallery', icon: ICON.gallery, onSelect: () => $('#inputGallery').click() },
-      { label: 'Files / Documents', icon: ICON.file, onSelect: () => $('#inputFile').click() }
+      { label: 'Camera', icon: ICON.camera, onSelect: () => allowFilePicker($('#inputCamera')) },
+      { label: 'Gallery', icon: ICON.gallery, onSelect: () => allowFilePicker($('#inputGallery')) },
+      { label: 'Files / Documents', icon: ICON.file, onSelect: () => allowFilePicker($('#inputFile')) }
     ] });
   }
   async function openFile(m) {
@@ -1819,36 +2085,111 @@ const Chat = (() => {
       maybeMarkSeen();
     }, { root: scrollEl, threshold: [0, 0.3, 0.6, 1] });
     scrollEl.addEventListener('scroll', () => { stick = isNearBottom(); if (stick) $('#newPill').hidden = true; if (scrollEl.scrollTop < 240) loadOlder(); }, { passive: true });
-    // Prevent Send button tap from blurring the input so the mobile keyboard stays open like WhatsApp
     sendBtn.addEventListener('pointerdown', e => { if (!sendBtn.disabled) e.preventDefault(); });
     sendBtn.addEventListener('mousedown', e => { if (!sendBtn.disabled) e.preventDefault(); });
     $('#chatComposer').addEventListener('submit', e => { e.preventDefault(); submit(); });
     inputEl.addEventListener('input', () => { autoresize(); updateSend(); if (!state.editingMessage) Typing.input(); });
     inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !coarsePointer.matches) { e.preventDefault(); submit(); } });
-    // long-press (touch) / right-click (desktop) opens message actions
-    let lp = null;
+
+    /* Touch Swipe-to-Reply + Long-Press Reactions/Menu */
+    let g = null;
+    const clearGesture = (snapBack = true) => {
+      if (!g) return;
+      clearTimeout(g.timer);
+      if (snapBack && g.bubble) {
+        g.bubble.style.transition = 'transform .18s var(--ease)';
+        g.bubble.style.transform = '';
+      }
+      if (g.badge) {
+        g.badge.style.opacity = '0';
+        g.badge.style.transform = 'scale(.6)';
+      }
+      g = null;
+    };
+
     listEl.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse') return;
-      const m = e.target.closest('.msg[data-id]'); if (!m) return;
-      const id = m.dataset.id;
-      lp = { x: e.clientX, y: e.clientY, fired: false, timer: setTimeout(() => { if (lp) { lp.fired = true; if (navigator.vibrate) navigator.vibrate(10); openActions(id); } }, 480) };
+      if (e.target.closest('a.chat-link, button')) return;
+      const msgEl = e.target.closest('.msg[data-id]');
+      if (!msgEl || msgEl.classList.contains('kind-deleted')) return;
+      const id = msgEl.dataset.id;
+      const bubble = msgEl.querySelector('.bubble');
+      const badge = msgEl.querySelector('.swipe-reply-badge');
+      g = {
+        id, msgEl, bubble, badge,
+        x: e.clientX, y: e.clientY, dx: 0,
+        mode: null, fired: false,
+        timer: setTimeout(() => {
+          if (g && !g.mode) {
+            g.fired = true;
+            if (navigator.vibrate) navigator.vibrate(12);
+            openActions(id);
+          }
+        }, 460)
+      };
     });
-    listEl.addEventListener('pointermove', e => { if (lp && !lp.fired && (Math.abs(e.clientX - lp.x) > 10 || Math.abs(e.clientY - lp.y) > 10)) { clearTimeout(lp.timer); lp = null; } });
-    ['pointerup', 'pointercancel'].forEach(t => listEl.addEventListener(t, () => { if (lp && !lp.fired) { clearTimeout(lp.timer); lp = null; } }));
-    listEl.addEventListener('click', e => { if (lp && lp.fired) { e.preventDefault(); e.stopPropagation(); lp = null; } }, true);
-    listEl.addEventListener('contextmenu', e => { const m = e.target.closest('.msg[data-id]'); if (!m) return; e.preventDefault(); openActions(m.dataset.id); });
+
+    listEl.addEventListener('pointermove', e => {
+      if (!g || g.fired) return;
+      const dx = e.clientX - g.x;
+      const dy = e.clientY - g.y;
+      if (!g.mode) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          clearGesture(false);
+          return;
+        }
+        if (dx > 10 && Math.abs(dx) > Math.abs(dy)) {
+          clearTimeout(g.timer);
+          g.mode = 'swipe';
+          if (g.bubble) g.bubble.style.transition = 'none';
+        }
+      }
+      if (g && g.mode === 'swipe') {
+        const clamped = Math.max(0, Math.min(dx, 76));
+        g.dx = clamped;
+        if (g.bubble) g.bubble.style.transform = `translateX(${clamped}px)`;
+        if (g.badge) {
+          const p = Math.min(1, clamped / 54);
+          g.badge.style.opacity = String(p);
+          g.badge.style.transform = `scale(${0.6 + 0.45 * p})`;
+        }
+      }
+    });
+
+    const endGesture = () => {
+      if (!g) return;
+      const wasSwipe = g.mode === 'swipe';
+      const triggeredReply = wasSwipe && g.dx >= 54;
+      const targetId = g.id;
+      clearGesture(true);
+      if (triggeredReply) {
+        if (navigator.vibrate) navigator.vibrate(12);
+        const m = state.messages.get(targetId);
+        if (m) startReply(m);
+      }
+    };
+    listEl.addEventListener('pointerup', endGesture);
+    listEl.addEventListener('pointercancel', () => clearGesture(true));
+    listEl.addEventListener('click', e => { if (g && g.fired) { e.preventDefault(); e.stopPropagation(); clearGesture(false); } }, true);
+    listEl.addEventListener('contextmenu', e => {
+      if (e.target.closest('a.chat-link')) return;
+      const m = e.target.closest('.msg[data-id]');
+      if (!m) return;
+      e.preventDefault();
+      openActions(m.dataset.id);
+    });
   }
 
   return {
     mount, enter, leave, reset, retry, onVisible, onHidden, renderHeader, renderNotice, dismissNotice,
     onRemoteInsert, onRemoteUpdate, onRemoteDelete, onAttachmentChange, reconcile, refreshUnread, backfillDelivered,
     sendAttachments, retryPending, discardPending, cancelContext, openActions, openMenu, openAttachMenu, jumpTo,
-    msg: id => state.messages.get(id), openFile, scrollToBottom, keepBottom: () => { if (active && stick) scrollToBottom(); }
+    toggleReaction, msg: id => state.messages.get(id), openFile, scrollToBottom, keepBottom: () => { if (active && stick) scrollToBottom(); }
   };
 })();
 
 /* =====================================================================
-16. ATTACHMENT PICKING: validation → preview → Cancel / Send
+16. ATTACHMENT PICKING
    ===================================================================== */
 const Picker = (() => {
   let handle = null, sent = false;
@@ -1959,7 +2300,7 @@ const Picker = (() => {
 })();
 
 /* =====================================================================
-17. NOTES (content only via open_note(); timers owned by the database)
+17. NOTES
    ===================================================================== */
 const Notes = (() => {
   let dirty = false, saving = false, opening = false, loading = false, ticker = null;
@@ -2017,7 +2358,7 @@ const Notes = (() => {
   async function openNote(id, btn) {
     if (opening) return; opening = true; if (btn) btn.setAttribute('aria-busy', 'true');
     try {
-      const { data, error } = await sb.rpc('open_note', { p_note_id: id }); // first open starts the 12h timer
+      const { data, error } = await sb.rpc('open_note', { p_note_id: id });
       if (error) throw error;
       state.openNote = data; upsertListEntry(data); Nav.go('notes', 'editor');
     } catch (e) {
@@ -2036,12 +2377,11 @@ const Notes = (() => {
       if (!n.id) {
         const { error } = await sb.from('notes').insert({ title, content });
         if (error) throw error;
-        // Content isn't selectable, so the new id can't be returned; fetch the newest note's metadata.
         const { data, error: e2 } = await sb.from('notes').select(NOTE_COLS).order('created_at', { ascending: false }).limit(1);
         if (e2) throw e2;
         if (data && data[0]) Object.assign(n, data[0]);
       } else {
-        const { error } = await sb.from('notes').update({ title, content }).eq('id', n.id); // backend restarts a running timer
+        const { error } = await sb.from('notes').update({ title, content }).eq('id', n.id);
         if (error) throw error;
         const { data, error: e2 } = await sb.from('notes').select(NOTE_COLS).eq('id', n.id).maybeSingle();
         if (e2) throw e2;
@@ -2099,7 +2439,7 @@ const Notes = (() => {
 })();
 
 /* =====================================================================
-18. WEB PUSH (service worker sw.js + register_push_subscription RPC)
+18. WEB PUSH
    ===================================================================== */
 const Push = (() => {
   let reg = null;
@@ -2128,7 +2468,7 @@ const Push = (() => {
   async function enable() {
     if (!supported() || !vapidReady()) { showSettings(); return; }
     let perm;
-    try { perm = await Notification.requestPermission(); } catch { perm = Notification.permission; } // native browser prompt
+    try { perm = await Notification.requestPermission(); } catch { perm = Notification.permission; }
     Chat.renderNotice();
     if (perm === 'granted') { try { await subscribe(); toast('Notifications are on', 'success'); } catch (e) { toast(friendlyError(e, 'Unable to turn on notifications.'), 'error'); } }
     else if (perm === 'denied') toast('Notifications are blocked. You can allow them in your browser’s site settings.', 'error', 5000);
@@ -2152,7 +2492,7 @@ const Push = (() => {
 })();
 
 /* =====================================================================
-19. CONNECTION, VIEWPORT, VISIBILITY
+19. CONNECTION, VIEWPORT, VISIBILITY & AUTO-LOCK
    ===================================================================== */
 const Connection = {
   render() {
@@ -2176,14 +2516,23 @@ function initViewport() {
 }
 function initVisibility() {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { Realtime.track(); LastSeen.touch(); Chat.onVisible(); Notes.tick(); Chat.refreshUnread(); }
-    else { Realtime.untrack(); LastSeen.touch(true); Chat.onHidden(); }
+    if (document.visibilityState === 'visible') {
+      Realtime.track(); LastSeen.touch(); Chat.onVisible(); Notes.tick(); Chat.refreshUnread();
+    } else {
+      Realtime.untrack(); LastSeen.touch(true); Chat.onHidden();
+      if (state.autoLockEnabled && state.unlocked && Date.now() > state.suppressAutoLockUntil) {
+        Nav.goHome({ decoy: true });
+      }
+    }
   });
-  window.addEventListener('pagehide', () => LastSeen.touch(true));
+  window.addEventListener('pagehide', () => {
+    LastSeen.touch(true);
+    if (state.autoLockEnabled && state.unlocked) Nav.goHome({ decoy: true });
+  });
 }
 
 /* =====================================================================
-20. GLOBAL EVENTS (delegation) + BOOT
+20. GLOBAL EVENTS + BOOT
    ===================================================================== */
 function bindGlobalEvents() {
   document.addEventListener('click', e => {
@@ -2193,6 +2542,7 @@ function bindGlobalEvents() {
       case 'open-chat': Nav.go('chat'); break;
       case 'open-notes': Nav.go('notes'); break;
       case 'back': Nav.back(); break;
+      case 'panic-lock': Nav.goHome({ decoy: true }); break;
       case 'retry-init': Auth.init(); break;
       case 'retry-chat': Chat.retry(); break;
       case 'retry-notes': Notes.loadList(); break;
@@ -2208,6 +2558,7 @@ function bindGlobalEvents() {
       case 'discard-pending': Chat.discardPending(t.dataset.cid); break;
       case 'jump-to': Chat.jumpTo(t.dataset.target); break;
       case 'msg-more': { const m = t.closest('.msg[data-id]'); if (m) Chat.openActions(m.dataset.id); break; }
+      case 'toggle-reaction': Chat.toggleReaction(t.dataset.mid, t.dataset.emoji); break;
       case 'open-photo': { const m = Chat.msg(t.dataset.mid); if (m) Lightbox.show(m.attachments, Number(t.dataset.index)); break; }
       case 'open-file': { const m = Chat.msg(t.dataset.mid); if (m) Chat.openFile(m); break; }
       default: break;
