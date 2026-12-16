@@ -17,6 +17,7 @@
   --accent:#2563eb;--accent-contrast:#fff;--accent-soft:rgba(37,99,235,.10);--danger:#d23b3b;--success:#1f9d55;
   --key:#fff;--key-fn:#e9e9ee;--key-op:#e8eefc;--key-op-text:#1d4ed8;
   --mine:#dbe7ff;--mine-text:#0b1b3f;--seen:#0a84ff;--link:#0284c7;
+  --chat-bg:var(--bg);--chat-theirs:var(--surface);--chat-theirs-text:var(--text);
   --shadow-sm:0 1px 2px rgba(0,0,0,.05);--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.07);
   --radius:20px;--radius-sm:12px;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -27,6 +28,7 @@
   --bg:#0c0c0f;--surface:#16161b;--surface-2:#1f1f26;--text:#f2f2f5;--muted:#9a9aa5;--border:rgba(255,255,255,.08);
   --accent:#4f8cff;--accent-soft:rgba(79,140,255,.15);--key:#1c1c22;--key-fn:#2a2a32;--key-op:#1e2944;--key-op-text:#93b4ff;
   --mine:#22335c;--mine-text:#eef3ff;--seen:#5ab8ff;--link:#53bdeb;
+  --chat-bg:var(--bg);--chat-theirs:var(--surface);--chat-theirs-text:var(--text);
   --shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
 }}
 *,*::before,*::after{box-sizing:border-box}
@@ -59,10 +61,9 @@ button:disabled{cursor:not-allowed}
 .icon-btn .label{font-size:.95rem;font-weight:600}
 .shell-header{border-bottom:1px solid var(--border);background:var(--bg)}
 
-/* avatar */
 .avatar{width:36px;height:36px;border-radius:50%;flex:none;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border)}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.avatar.lg{width:84px;height:84px;font-size:1.9rem}
+.avatar.lg{width:72px;height:72px;font-size:1.7rem}
 
 /* calculator */
 .calc{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(16px + var(--sb))}
@@ -123,7 +124,7 @@ button:disabled{cursor:not-allowed}
 .chat-identity .topbar-title{flex:none}
 .chat-presence{font-size:.8rem;color:var(--muted);min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-presence.online{color:var(--success)}
-.chat-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.chat-main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--chat-bg);transition:background-color .25s var(--ease)}
 .notice{margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;font-size:.9rem;line-height:1.4}
 .notice-actions{display:flex;gap:8px;justify-content:flex-end}
 .chat-wrap{position:relative;flex:1;min-height:0;display:flex}
@@ -131,7 +132,8 @@ button:disabled{cursor:not-allowed}
 .older-loader{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;background:var(--surface);border-radius:50%;padding:6px;box-shadow:var(--shadow)}
 .msg-list{display:flex;flex-direction:column;gap:3px}
 .list-status{padding:24px 8px}
-.day-sep{align-self:center;margin:12px 0 6px;padding:4px 12px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:.76rem;font-weight:600}
+.day-sep{align-self:center;margin:12px 0 6px;padding:4px 12px;border-radius:999px;background:rgba(128,128,140,.16);backdrop-filter:blur(6px);color:var(--text);opacity:.85;font-size:.76rem;font-weight:600}
+.sys-notice{align-self:center;max-width:86%;margin:8px 0;padding:5px 13px;border-radius:999px;background:rgba(128,128,140,.16);backdrop-filter:blur(6px);color:var(--text);opacity:.9;font-size:.78rem;text-align:center;line-height:1.35}
 .msg{position:relative;display:flex;align-items:center;gap:4px;max-width:100%;touch-action:pan-y}
 .msg.mine{flex-direction:row-reverse}
 .msg.has-reactions{margin-bottom:10px}
@@ -139,31 +141,30 @@ button:disabled{cursor:not-allowed}
 @keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
 .swipe-reply-badge{position:absolute;left:4px;width:32px;height:32px;border-radius:50%;background:var(--surface-2);color:var(--accent);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .12s,transform .12s}
 .swipe-reply-badge svg{width:17px;height:17px}
-.bubble{position:relative;max-width:min(80%,520px);padding:7px 10px 5px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);min-width:64px;will-change:transform}
+.bubble{position:relative;max-width:min(80%,520px);padding:7px 10px 5px;border-radius:18px;background:var(--chat-theirs);color:var(--chat-theirs-text);border:1px solid var(--border);box-shadow:var(--shadow-sm);min-width:64px;will-change:transform;transition:background-color .25s var(--ease),color .25s var(--ease)}
 .msg.mine .bubble{background:var(--mine);color:var(--mine-text);border-color:transparent}
 .msg.kind-photo .bubble{padding:4px 4px 5px}
 .bubble.bare{background:none!important;border:0;box-shadow:none;padding:0}
 .text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.38;font-size:.98rem}
 .chat-link{color:var(--link);text-decoration:underline;word-break:break-all}
-.tombstone{margin:0;font-style:italic;color:var(--muted);font-size:.92rem}
-.meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:2px;font-size:.7rem;color:var(--muted);padding:0 2px}
-.msg.mine .meta{color:color-mix(in srgb,var(--mine-text) 60%,transparent)}
-.bubble.bare .meta{background:var(--surface);border-radius:8px;padding:1px 6px;width:max-content;margin-left:auto}
+.tombstone{margin:0;font-style:italic;opacity:.7;font-size:.92rem}
+.meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:2px;font-size:.7rem;opacity:.68;padding:0 2px}
+.bubble.bare .meta{background:var(--surface);color:var(--text);border-radius:8px;padding:1px 6px;width:max-content;margin-left:auto}
 .ticks{display:inline-flex}
 .ticks svg{width:16px;height:12px}
 .ticks.seen{color:var(--seen)}
 .failed-text{color:var(--danger);font-weight:600}
 .reactions-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;justify-content:flex-start}
 .msg.mine .reactions-row{justify-content:flex-end}
-.reaction-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);font-size:.78rem;line-height:1.2}
+.reaction-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow-sm);font-size:.78rem;line-height:1.2}
 .reaction-pill.mine{border-color:var(--accent);background:var(--accent-soft)}
 .msg-more{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);opacity:0;flex:none;transition:opacity .15s}
 .msg-more svg{width:18px;height:18px}
 .msg:hover .msg-more,.msg-more:focus-visible{opacity:1}
 @media (hover:none){.msg-more{display:none}.bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
-.quote{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;margin:1px 0 6px;padding:6px 9px;border-radius:10px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--text) 6%,transparent);font-size:.82rem}
-.quote-who{font-weight:650;color:var(--accent)}
-.quote-text{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;margin:1px 0 6px;padding:6px 9px;border-radius:10px;border-left:3px solid currentColor;background:rgba(128,128,140,.14);font-size:.82rem}
+.quote-who{font-weight:700;opacity:.95}
+.quote-text{opacity:.78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gallery{display:grid;gap:3px;border-radius:14px;overflow:hidden;width:min(264px,64vw)}
 .thumb{position:relative;aspect-ratio:1;background:var(--surface-2);overflow:hidden;display:block;width:100%}
 .gallery.single .thumb{aspect-ratio:4/3;max-height:340px}
@@ -175,11 +176,11 @@ button:disabled{cursor:not-allowed}
 .sticker-img{position:relative;width:96px;height:96px}
 .sticker-img img{object-fit:contain}
 .file-card{display:flex;align-items:center;gap:10px;min-width:200px;max-width:280px;padding:8px 6px;text-align:left;border-radius:12px}
-.file-card svg{width:30px;height:30px;flex:none;color:var(--accent)}
+.file-card svg{width:30px;height:30px;flex:none}
 .file-info{display:flex;flex-direction:column;min-width:0}
 .file-name{font-weight:600;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.file-sub{font-size:.76rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.att-missing{font-size:.85rem;color:var(--muted);padding:6px}
+.file-sub{font-size:.76rem;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-missing{font-size:.85rem;opacity:.72;padding:6px}
 .progress{height:3px;margin-top:6px;border-radius:2px;background:var(--border);overflow:hidden}
 .progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
 .msg.pending .bubble{opacity:.9}
@@ -195,13 +196,13 @@ button:disabled{cursor:not-allowed}
 .send-btn svg{width:20px;height:20px}
 .send-btn:disabled{opacity:.4}
 
-/* overlays & reactions bar */
+/* overlays, settings & theme controls */
 .overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s var(--ease)}
 .overlay.show{opacity:1}
 .sheet{width:min(560px,100%);max-height:88dvh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:14px 16px calc(16px + var(--sb));box-shadow:var(--shadow);transform:translateY(24px);transition:transform .2s var(--ease)}
 .overlay.show .sheet{transform:none}
 @media (min-width:720px){.overlay{align-items:center}.sheet{border-radius:22px;padding-bottom:16px}}
-.sheet-title{font-weight:650;font-size:1.02rem;margin:4px 4px 12px}
+.sheet-title{font-weight:650;font-size:1.05rem;margin:4px 4px 12px}
 .emoji-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:10px;border-radius:16px;background:var(--surface-2)}
 .emoji-btn{width:42px;height:42px;border-radius:50%;font-size:1.45rem;display:inline-flex;align-items:center;justify-content:center;transition:transform .1s var(--ease),background-color .15s}
 .emoji-btn:hover,.emoji-btn.active{background:var(--accent-soft);transform:scale(1.12)}
@@ -213,8 +214,19 @@ button:disabled{cursor:not-allowed}
 .confirm h2{margin:4px 4px 8px;font-size:1.08rem}
 .confirm p{margin:0 4px 16px;color:var(--muted);line-height:1.45;font-size:.94rem}
 .confirm-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
-.profile-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 4px}
-.setting-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);margin-top:6px}
+
+.settings-section{background:var(--surface-2);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.settings-label{font-size:.8rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.profile-row{display:flex;align-items:center;gap:14px}
+.nick-row{display:flex;gap:8px}
+.nick-input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:.96rem}
+.theme-swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch-btn{height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--border);font-size:.82rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:var(--surface)}
+.swatch-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.color-pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.color-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:.86rem;font-weight:600}
+.color-card input[type="color"]{width:30px;height:30px;border:0;background:none;padding:0;cursor:pointer;border-radius:8px}
+.setting-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2)}
 .setting-row-text{display:flex;flex-direction:column;gap:2px;text-align:left}
 .setting-row-title{font-weight:600;font-size:.95rem}
 .setting-row-sub{font-size:.8rem;color:var(--muted)}
@@ -222,6 +234,7 @@ button:disabled{cursor:not-allowed}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:transform .2s}
 .toggle.on{background:var(--accent)}
 .toggle.on::after{transform:translateX(20px)}
+
 .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .preview-cell{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
 .preview-cell img{width:100%;height:100%;object-fit:cover}
@@ -449,22 +462,26 @@ button:disabled{cursor:not-allowed}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-/* =====================================================================
-0. CONFIG
-   ===================================================================== */
 const SUPABASE_URL = "https://zpybmmbcmvexxyloukhj.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpweWJtbWJjbXZleHh5bG91a2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NzAyMzgsImV4cCI6MjEwNjM0NjIzOH0.ats4V40OZ2lWtHqWW0vt0CNJ1Fdjrkt1ARf5Ks7kmmg";
 const VAPID_PUBLIC_KEY = "BGckm0Vq86Z6a9psEiVpzyKFbzpMTRizr7H1CZzJisYnFqqkJTqHPKV7PaUziIzjB70jM4Atyy9-1UM8NGCOG2o";
 
-/* =====================================================================
-1. CONSTANTS
-   ===================================================================== */
 const APP = Object.freeze({
   maxBodyLength: 10000, maxAttachmentBytes: 26214400, maxItems: 10,
   maxNoteLength: 200000, bucket: 'chat-attachments', avatarBucket: 'avatars',
   pageSize: 40, signedUrlTtl: 300, accessSequence: '0216'
 });
+const SYS_PREFIX = '\u200B__SYS__\u200B';
 const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '🙏', '👍'];
+const THEME_PRESETS = [
+  { name: 'Default', bg: '', bubble: '' },
+  { name: 'Ocean', bg: '#e6f0fa', bubble: '#2563eb' },
+  { name: 'Rose', bg: '#fdf2f6', bubble: '#e11d48' },
+  { name: 'Emerald', bg: '#ecfdf5', bubble: '#059669' },
+  { name: 'Lavender', bg: '#f3e8ff', bubble: '#7c3aed' },
+  { name: 'Midnight', bg: '#0b1120', bubble: '#1d4ed8' },
+  { name: 'Obsidian', bg: '#09090b', bubble: '#27272a' }
+];
 const PHOTO_MIME = new Set(['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','image/avif']);
 const STICKER_MIME = new Set(['image/webp','image/png','image/gif']);
 const EXT_MIME = Object.freeze({ jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif', heic:'image/heic', heif:'image/heif', avif:'image/avif', pdf:'application/pdf', txt:'text/plain' });
@@ -480,9 +497,6 @@ const SCREENS = Object.freeze({
   notes: { parent: 'panel', section: 'screen-notes', title: 'notesTitle' }
 });
 
-/* =====================================================================
-2. CENTRAL STATE
-   ===================================================================== */
 const state = {
   session: null, user: null, myProfile: null, conversation: null, partner: null,
   messages: new Map(), notes: [], unreadCount: 0,
@@ -500,9 +514,6 @@ const state = {
 };
 let sb = null;
 
-/* =====================================================================
-3. UTILITIES
-   ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 function h(tag, attrs = {}, ...children) {
   const n = document.createElement(tag);
@@ -536,7 +547,7 @@ function isConfigured() {
   return /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes('YOUR_SUPABASE_URL')
     && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
 }
-const reducedMotion = window.matchMedia('(prefers-color-scheme: reduce)');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarsePointer = window.matchMedia('(pointer: coarse)');
 
 function toast(message, kind = 'info', ms = 3200) {
@@ -546,7 +557,60 @@ function toast(message, kind = 'info', ms = 3200) {
   setTimeout(() => { node.classList.remove('show'); setTimeout(() => node.remove(), 250); }, ms);
 }
 
-/* WhatsApp-style clickable link formatter (safe DOM nodes, zero innerHTML) */
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = h('textarea', { style: 'position:fixed;opacity:0' });
+      ta.value = text;
+      document.body.append(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('Copied', 'success', 1500);
+  } catch {
+    toast('Unable to copy text.', 'error');
+  }
+}
+
+function isDarkHex(hex) {
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.52;
+}
+
+function applyChatTheme(theme) {
+  const root = document.documentElement;
+  const t = theme && typeof theme === 'object' ? theme : {};
+  if (t.bg && /^#[0-9a-f]{6}$/i.test(t.bg)) {
+    root.style.setProperty('--chat-bg', t.bg);
+    const darkBg = isDarkHex(t.bg);
+    root.style.setProperty('--chat-theirs', darkBg ? '#1e1e26' : '#ffffff');
+    root.style.setProperty('--chat-theirs-text', darkBg ? '#f2f2f5' : '#111114');
+  } else {
+    root.style.removeProperty('--chat-bg');
+    root.style.removeProperty('--chat-theirs');
+    root.style.removeProperty('--chat-theirs-text');
+  }
+  if (t.bubble && /^#[0-9a-f]{6}$/i.test(t.bubble)) {
+    root.style.setProperty('--mine', t.bubble);
+    root.style.setProperty('--mine-text', isDarkHex(t.bubble) ? '#ffffff' : '#0b1b3f');
+  } else {
+    root.style.removeProperty('--mine');
+    root.style.removeProperty('--mine-text');
+  }
+}
+
+function parseSystemBody(body) {
+  if (typeof body !== 'string' || !body.startsWith(SYS_PREFIX)) return null;
+  try { return JSON.parse(body.slice(SYS_PREFIX.length)); }
+  catch { return { type: 'raw', text: body.slice(SYS_PREFIX.length) }; }
+}
+
 function renderLinkedText(text) {
   const str = String(text || '');
   const frag = document.createDocumentFragment();
@@ -554,8 +618,7 @@ function renderLinkedText(text) {
   let last = 0, match;
   while ((match = re.exec(str)) !== null) {
     if (match.index > last) frag.append(document.createTextNode(str.slice(last, match.index)));
-    let rawUrl = match[0];
-    let trail = '';
+    let rawUrl = match[0], trail = '';
     while (/[.,!?;:)\]]$/.test(rawUrl)) {
       if (rawUrl.endsWith(')') && (rawUrl.match(/\(/g) || []).length >= (rawUrl.match(/\)/g) || []).length) break;
       trail = rawUrl.slice(-1) + trail;
@@ -570,7 +633,6 @@ function renderLinkedText(text) {
   return frag;
 }
 
-/* Avatar rendering helper */
 function paintAvatar(el, profile, fallbackLetter = '?') {
   if (!el) return;
   el.replaceChildren();
@@ -585,7 +647,6 @@ function paintAvatar(el, profile, fallbackLetter = '?') {
   }
 }
 
-/* Pause auto-lock briefly when opening native file chooser */
 function allowFilePicker(inputEl) {
   state.suppressAutoLockUntil = Date.now() + 60000;
   const clear = () => { state.suppressAutoLockUntil = Date.now() + 1000; window.removeEventListener('focus', clear); };
@@ -650,9 +711,6 @@ function relativeDayTime(iso) {
 function formatDateTime(iso) { return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
 function formatCountdown(ms) { if (ms <= 0) return 'less than a minute'; const m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; }
 
-/* =====================================================================
-4. ICONS + STICKERS
-   ===================================================================== */
 const ICON = {
   check: '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M2 6.5l3 3 9-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   checks: '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7.5M7 9.2l.5.3 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -661,6 +719,7 @@ const ICON = {
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>'
 };
@@ -702,9 +761,7 @@ async function stickerBlob(s) {
   return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode failed'))), 'image/png'));
 }
 
-/* =====================================================================
-5. CALCULATOR (with Panic Camouflage support)
-   ===================================================================== */
+/* CALCULATOR */
 const Calculator = (() => {
   const MAX_DIGITS = 15;
   let tokens = [], justEvaluated = false, lastResult = null, repeat = null, errorText = null, exprLine = '';
@@ -917,9 +974,7 @@ const Calculator = (() => {
   return { mount, setDecoy };
 })();
 
-/* =====================================================================
-6. OVERLAYS
-   ===================================================================== */
+/* OVERLAYS & LIGHTBOX */
 const UI = (() => {
   const stack = [];
   function open(content, { label = 'Dialog', onClose } = {}) {
@@ -1005,9 +1060,7 @@ const Lightbox = (() => {
   return { show, close, mount, isOpen: () => openState };
 })();
 
-/* =====================================================================
-7. NAVIGATION
-   ===================================================================== */
+/* NAVIGATION */
 const Nav = (() => {
   function show(name, sub = null, { focus = false } = {}) {
     if (!SCREENS[name]) name = 'home';
@@ -1057,9 +1110,7 @@ const Nav = (() => {
   return { init, go, back, goHome, reveal, lock };
 })();
 
-/* =====================================================================
-8. AUTH / SESSION
-   ===================================================================== */
+/* AUTH */
 const Auth = (() => {
   let currentUserId = null;
   async function init() {
@@ -1098,9 +1149,7 @@ const Auth = (() => {
   return { init, signIn };
 })();
 
-/* =====================================================================
-9. APP ORCHESTRATION
-   ===================================================================== */
+/* APP ORCHESTRATION */
 function stateBlock({ spinner = false, title = '', text = '', actions = [] } = {}) {
   return h('div', { class: 'state-block' }, spinner ? h('div', { class: 'spinner', 'aria-hidden': 'true' }) : null, title ? h('h2', { text: title }) : null, text ? h('p', { text }) : null, ...actions);
 }
@@ -1122,13 +1171,11 @@ const App = {
     Notes.renderHeader();
     Chat.renderHeader();
   },
-  onSignedIn() {
-    this.renderGates();
-    if (state.unlocked) this.enterCurrent();
-  },
+  onSignedIn() { this.renderGates(); if (state.unlocked) this.enterCurrent(); },
   onSignedOut() {
     Realtime.disconnect(); Chat.reset(); Notes.reset(); SignedUrls.clear();
     state.conversation = null; state.partner = null; state.myProfile = null; state.unreadCount = 0;
+    applyChatTheme(null);
     Panel.renderBadge(); Chat.renderHeader();
   },
   enterCurrent() {
@@ -1157,9 +1204,7 @@ const Panel = {
   }
 };
 
-/* =====================================================================
-10. CONVERSATION & PROFILES
-   ===================================================================== */
+/* CONVERSATION, NICKNAMES, AVATARS & THEME */
 const Conversation = (() => {
   let loading = null;
   function load() {
@@ -1173,16 +1218,20 @@ const Conversation = (() => {
     if (e1) throw e1;
     if (!mine || !mine.length) throw codeError('no_conversation');
     const convId = mine[0].conversation_id;
-    const { data: members, error: e2 } = await sb.from('conversation_members').select('user_id').eq('conversation_id', convId);
+    const [{ data: members, error: e2 }, { data: convRow }] = await Promise.all([
+      sb.from('conversation_members').select('user_id').eq('conversation_id', convId),
+      sb.from('conversations').select('id,theme').eq('id', convId).maybeSingle()
+    ]);
     if (e2) throw e2;
     const partnerId = (members || []).map(m => m.user_id).find(id => id !== uid);
     if (!partnerId) throw codeError('no_partner');
     const { data: profiles, error: e3 } = await sb.from('profiles').select('id,display_name,last_seen_at,avatar_url').in('id', [uid, partnerId]);
     if (e3) throw e3;
     if (!state.user || state.user.id !== uid) throw codeError('auth');
-    state.conversation = { id: convId };
+    state.conversation = { id: convId, theme: (convRow && convRow.theme) || {} };
     state.myProfile = (profiles || []).find(p => p.id === uid) || { id: uid, display_name: '', avatar_url: null };
     state.partner = (profiles || []).find(p => p.id === partnerId) || { id: partnerId, display_name: '', last_seen_at: null, avatar_url: null };
+    applyChatTheme(state.conversation.theme);
     Chat.renderHeader();
     Realtime.connect();
     LastSeen.start();
@@ -1190,10 +1239,39 @@ const Conversation = (() => {
     Push.syncSilently();
     return state.conversation;
   }
-  async function refreshPartner() {
-    if (!state.partner) return;
-    const { data } = await sb.from('profiles').select('id,display_name,last_seen_at,avatar_url').eq('id', state.partner.id).maybeSingle();
-    if (data) { state.partner = data; Chat.renderHeader(); }
+  async function refreshProfiles() {
+    if (!state.user || !state.partner) return;
+    const { data } = await sb.from('profiles').select('id,display_name,last_seen_at,avatar_url').in('id', [state.user.id, state.partner.id]);
+    if (data) {
+      const m = data.find(p => p.id === state.user.id);
+      const p = data.find(p => p.id === state.partner.id);
+      if (m) state.myProfile = m;
+      if (p) { state.partner = p; Chat.renderHeader(); }
+    }
+  }
+  async function refreshTheme() {
+    if (!state.conversation) return;
+    const { data } = await sb.from('conversations').select('theme').eq('id', state.conversation.id).maybeSingle();
+    if (data) {
+      state.conversation.theme = data.theme || {};
+      applyChatTheme(state.conversation.theme);
+    }
+  }
+  async function setPartnerNickname(nickname) {
+    if (!state.conversation || !state.partner) return;
+    const { data, error } = await sb.rpc('set_partner_nickname', { p_conversation_id: state.conversation.id, p_nickname: nickname });
+    if (error) throw error;
+    state.partner.display_name = data;
+    Chat.renderHeader();
+    return data;
+  }
+  async function saveTheme(theme) {
+    if (!state.conversation) return;
+    const { data, error } = await sb.rpc('update_chat_theme', { p_conversation_id: state.conversation.id, p_theme: theme });
+    if (error) throw error;
+    state.conversation.theme = data || {};
+    applyChatTheme(state.conversation.theme);
+    return state.conversation.theme;
   }
   async function compressAvatar(file) {
     const img = new Image();
@@ -1201,18 +1279,12 @@ const Conversation = (() => {
     try {
       img.src = url;
       await img.decode();
-      const size = 256;
-      const c = document.createElement('canvas');
+      const size = 256, c = document.createElement('canvas');
       c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      const ctx = c.getContext('2d'), minSide = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
       return await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('Compression failed'))), 'image/jpeg', 0.82));
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    } finally { URL.revokeObjectURL(url); }
   }
   async function updateMyAvatar(file) {
     if (!state.user) return;
@@ -1228,12 +1300,10 @@ const Conversation = (() => {
     state.myProfile.avatar_url = freshUrl;
     return freshUrl;
   }
-  return { load, refreshPartner, updateMyAvatar };
+  return { load, refreshPartner: refreshProfiles, refreshProfiles, refreshTheme, setPartnerNickname, saveTheme, updateMyAvatar };
 })();
 
-/* =====================================================================
-11. REALTIME
-   ===================================================================== */
+/* REALTIME */
 const Realtime = (() => {
   let channel = null, typingTimer = null, offlineCheck = null;
   function refreshAuth(token) { if (!sb || !token) return; try { Promise.resolve(sb.realtime.setAuth(token)).catch(e => console.warn(e)); } catch (e) { console.warn(e); } }
@@ -1248,1350 +1318,1298 @@ const Realtime = (() => {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter }, p => Chat.onRemoteUpdate(p.new))
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, p => Chat.onRemoteDelete(p.old))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_attachments', filter }, p => Chat.onAttachmentChange(p))
-      .on('presence', { event: 'sync' }, onPresenceSync)
-      .on('broadcast', { event: 'typing' }, ({ payload }) => onTyping(payload))
-      .subscribe((status, err) => {
-        if (err) console.warn('realtime', status, err);
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'conversations', filter: `id=eq.${convId}` }, p => {
+        if (p.new && state.conversation) { state.conversation.theme = p.new.theme || {}; applyChatTheme(state.conversation.theme); }
+      })
+      .on('presence', { event: 'sync' }, syncPresence)
+      .on('broadcast', { event: 'typing' }, p => onTyping(p.payload))
+      .subscribe(async status => {
         if (status === 'SUBSCRIBED') {
-          const wasReconnecting = state.realtimeStatus === 'reconnecting';
-          state.realtimeStatus = 'connected';
-          if (document.visibilityState === 'visible') track();
-          if (wasReconnecting || state.messagesLoaded) Chat.reconcile();
-        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') state.realtimeStatus = 'reconnecting';
-        else if (status === 'CLOSED') state.realtimeStatus = 'closed';
-        Connection.render();
+          state.realtimeStatus = 'connected'; Connection.render();
+          try { await channel.track({ online_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
+          Chat.onRealtimeReady();
+        } else if (status === 'CLOSED') { state.realtimeStatus = 'idle'; Connection.render(); }
+        else { state.realtimeStatus = 'reconnecting'; Connection.render(); }
       });
     state.realtimeChannel = channel;
   }
   function disconnect() {
     clearTimeout(typingTimer); clearTimeout(offlineCheck);
-    if (channel && sb) { try { sb.removeChannel(channel); } catch (e) { console.warn(e); } }
-    channel = null; state.realtimeChannel = null; state.realtimeStatus = 'idle';
     state.presence.partnerOnline = false; state.typing.partnerTyping = false;
+    if (channel && sb) sb.removeChannel(channel);
+    channel = null; state.realtimeChannel = null; state.realtimeStatus = 'idle';
   }
-  function track() { if (channel && state.realtimeStatus === 'connected') channel.track({ online_at: new Date().toISOString() }).catch(() => {}); }
-  function untrack() { if (channel && state.realtimeStatus === 'connected') channel.untrack().catch(() => {}); }
-  function onPresenceSync() {
+  function syncPresence() {
     if (!channel || !state.partner) return;
-    const ps = channel.presenceState();
-    const online = Boolean(ps[state.partner.id] && ps[state.partner.id].length);
-    const wentOffline = state.presence.partnerOnline && !online;
-    state.presence.partnerOnline = online;
-    if (!online) state.typing.partnerTyping = false;
-    Chat.renderHeader();
-    if (wentOffline) { clearTimeout(offlineCheck); offlineCheck = setTimeout(() => Conversation.refreshPartner().catch(() => {}), 1500); }
+    const online = Object.prototype.hasOwnProperty.call(channel.presenceState(), state.partner.id);
+    clearTimeout(offlineCheck);
+    if (online) { state.presence.partnerOnline = true; Chat.renderHeader(); }
+    else { offlineCheck = setTimeout(async () => { state.presence.partnerOnline = false; state.typing.partnerTyping = false; await Conversation.refreshPartner(); Chat.renderHeader(); }, 2500); }
   }
-  function onTyping(payload) {
-    if (!payload || !state.partner || payload.user_id !== state.partner.id) return;
-    state.typing.partnerTyping = Boolean(payload.typing);
+  function onTyping(p) {
+    if (!p || p.user_id !== (state.partner && state.partner.id)) return;
     clearTimeout(typingTimer);
-    if (state.typing.partnerTyping) typingTimer = setTimeout(() => { state.typing.partnerTyping = false; Chat.renderHeader(); }, 5000);
+    state.typing.partnerTyping = Boolean(p.is_typing);
+    if (state.typing.partnerTyping) typingTimer = setTimeout(() => { state.typing.partnerTyping = false; Chat.renderHeader(); }, 4500);
     Chat.renderHeader();
   }
-  function sendTyping(isTyping) {
-    if (!channel || state.realtimeStatus !== 'connected') return;
-    channel.send({ type: 'broadcast', event: 'typing', payload: { user_id: state.user.id, typing: isTyping } }).catch(() => {});
+  function sendTyping(is_typing) {
+    if (!channel || state.realtimeStatus !== 'connected' || !state.user) return;
+    channel.send({ type: 'broadcast', event: 'typing', payload: { user_id: state.user.id, is_typing } }).catch(() => {});
   }
-  return { connect, disconnect, refreshAuth, track, untrack, sendTyping };
+  return { connect, disconnect, refreshAuth, sendTyping };
 })();
 
-/* =====================================================================
-12. PRIVATE STORAGE ACCESS
-   ===================================================================== */
-const SignedUrls = (() => {
-  const cache = new Map(); let queue = new Map(), timer = null;
-  function get(path) {
-    const c = cache.get(path);
-    if (c && c.exp - Date.now() > 60000) return Promise.resolve(c.url);
-    return new Promise((resolve, reject) => {
-      if (!queue.has(path)) queue.set(path, []);
-      queue.get(path).push({ resolve, reject });
-      clearTimeout(timer); timer = setTimeout(flush, 30);
-    });
-  }
-  async function flush() {
-    const batch = queue; queue = new Map();
-    const paths = [...batch.keys()]; if (!paths.length) return;
-    try {
-      const { data, error } = await sb.storage.from(APP.bucket).createSignedUrls(paths, APP.signedUrlTtl);
-      if (error) throw error;
-      const byPath = new Map((data || []).map(d => [d.path, d]));
-      for (const p of paths) {
-        const d = byPath.get(p), ws = batch.get(p);
-        if (d && d.signedUrl && !d.error) { cache.set(p, { url: d.signedUrl, exp: Date.now() + APP.signedUrlTtl * 1000 }); ws.forEach(w => w.resolve(d.signedUrl)); }
-        else ws.forEach(w => w.reject(codeError('unavailable')));
-      }
-    } catch (e) { for (const ws of batch.values()) ws.forEach(w => w.reject(e)); }
-  }
-  return { get, invalidate: p => cache.delete(p), clear: () => cache.clear() };
-})();
-
-/* =====================================================================
-13. ATTACHMENT HELPERS
-   ===================================================================== */
-const Attach = (() => {
-  function resolveMime(file) {
-    let t = String(file.type || '').toLowerCase().split(';')[0].trim();
-    if (t === 'image/jpg') t = 'image/jpeg';
-    if (t && MIME_RE.test(t)) return t;
-    const ext = String(file.name || '').toLowerCase().split('.').pop();
-    return EXT_MIME[ext] || 'application/octet-stream';
-  }
-  function sanitizeName(name) {
-    const n = String(name || '').replace(/[\u0000-\u001f\u007f/\\]/g, '_').trim().slice(0, 255);
-    return n || 'file';
-  }
-  function extFor(item) {
-    const parts = item.name.toLowerCase().split('.');
-    const e = parts.length > 1 ? parts.pop() : '';
-    if (/^[a-z0-9]{1,8}$/.test(e)) return e;
-    return MIME_EXT[item.mime] || 'bin';
-  }
-  async function imageSize(file) {
-    try { if ('createImageBitmap' in window) { const b = await createImageBitmap(file); const r = { width: b.width, height: b.height }; if (b.close) b.close(); return r; } } catch {}
-    return null;
-  }
-  async function makeItem(blob, name, mime) {
-    const item = { id: uuid(), blob, name: sanitizeName(name), mime, size: blob.size, previewUrl: mime.startsWith('image/') ? URL.createObjectURL(blob) : null, width: null, height: null, path: null, loaded: 0 };
-    if (mime.startsWith('image/')) { const d = await imageSize(blob); if (d) { item.width = d.width; item.height = d.height; } }
-    return item;
-  }
-  function revoke(items) { (items || []).forEach(i => { if (i.previewUrl) { URL.revokeObjectURL(i.previewUrl); i.previewUrl = null; } }); }
-  async function upload(path, blob, contentType, onProgress) {
-    const { data } = await sb.auth.getSession();
-    const token = data && data.session && data.session.access_token;
-    if (!token) throw codeError('auth');
-    const url = `${SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/${APP.bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', url);
-      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-      xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
-      xhr.setRequestHeader('Content-Type', contentType);
-      xhr.setRequestHeader('x-upsert', 'false');
-      xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded); };
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) return resolve();
-        console.error('storage upload', xhr.status, xhr.responseText);
-        if (xhr.status === 413) return reject(codeError('too_large'));
-        if (xhr.status === 401) return reject(codeError('auth'));
-        reject(codeError('storage_denied'));
-      };
-      xhr.onerror = () => reject(codeError('network'));
-      xhr.send(blob);
-    });
-  }
-  return { resolveMime, sanitizeName, extFor, makeItem, revoke, upload };
-})();
-
-/* =====================================================================
-14. LAST SEEN
-   ===================================================================== */
 const LastSeen = (() => {
-  let lastAt = 0, interval = null;
-  function touch(force = false) {
-    if (!sb || state.auth.status !== 'signed_in' || !state.conversation) return;
-    const now = Date.now(); if (!force && now - lastAt < 60000) return;
-    lastAt = now;
-    sb.rpc('touch_last_seen').then(({ error }) => { if (error) console.warn(error); });
+  let timer = null;
+  function visible() { return document.visibilityState === 'visible' && state.unlocked && Boolean(state.user); }
+  async function beat() {
+    if (!visible() || !sb) return;
+    const { data, error } = await sb.rpc('touch_last_seen');
+    if (!error && data) { const d = Date.parse(data) - Date.now(); if (Math.abs(d) < 3600000) state.clockOffsetMs = d; }
   }
-  function start() { touch(true); if (!interval) interval = setInterval(() => { if (document.visibilityState === 'visible') touch(); }, 120000); }
-  return { touch, start };
+  function start() { stop(); beat(); timer = setInterval(beat, 30000); }
+  function stop() { clearInterval(timer); timer = null; }
+  return { start, stop, beat };
 })();
 
-/* =====================================================================
-15. CHAT (with Swipe-to-Reply, Emoji Reactions, Clickable Links, Profile)
-   ===================================================================== */
-const Chat = (() => {
-  let listEl, scrollEl, inputEl, sendBtn, active = false, stick = true, busy = false, reconciling = false, noticeDismissed = false;
-  const els = new Map(), pendEls = new Map(), replyCache = new Map(), visibleUnseen = new Set();
-  let io = null, expiryTimer = null, deliveredTarget = 0, deliveredSent = 0, seenTarget = 0, seenSent = 0;
-  const me = () => state.user && state.user.id;
-  const partnerName = () => (state.partner && state.partner.display_name) || 'them';
+const Connection = (() => {
+  let timer = null;
+  function render() {
+    const b = $('#connBanner');
+    clearTimeout(timer);
+    if (state.currentScreen !== 'chat' || state.auth.status !== 'signed_in') { b.hidden = true; return; }
+    if (!state.connection.online) { b.textContent = 'Offline — messages will send when you reconnect'; b.hidden = false; }
+    else if (state.realtimeStatus === 'reconnecting') { timer = setTimeout(() => { b.textContent = 'Reconnecting…'; b.hidden = false; }, 1200); }
+    else b.hidden = true;
+  }
+  window.addEventListener('online', () => { state.connection.online = true; render(); Chat.onReconnect(); });
+  window.addEventListener('offline', () => { state.connection.online = false; render(); });
+  return { render };
+})();
 
-  /* ---------- header / notice ---------- */
+/* SIGNED URLS & ATTACHMENTS */
+const SignedUrls = (() => {
+  const cache = new Map(), inflight = new Map();
+  function get(path) {
+    const e = cache.get(path);
+    if (e && e.expires > Date.now() + 20000) return Promise.resolve(e.url);
+    if (inflight.has(path)) return inflight.get(path);
+    const p = sb.storage.from(APP.bucket).createSignedUrl(path, APP.signedUrlTtl).then(({ data, error }) => {
+      inflight.delete(path);
+      if (error || !data || !data.signedUrl) throw error || codeError('unavailable');
+      cache.set(path, { url: data.signedUrl, expires: Date.now() + APP.signedUrlTtl * 1000 });
+      return data.signedUrl;
+    }, err => { inflight.delete(path); throw err; });
+    inflight.set(path, p);
+    return p;
+  }
+  function drop(path) { cache.delete(path); }
+  function clear() { cache.clear(); }
+  return { get, drop, clear };
+})();
+
+const Attachments = (() => {
+  function inferMime(file) {
+    const t = String(file.type || '').toLowerCase().split(';')[0].trim();
+    if (t && MIME_RE.test(t) && t !== 'application/octet-stream') return t;
+    const ext = (String(file.name || '').split('.').pop() || '').toLowerCase();
+    return EXT_MIME[ext] || (t && MIME_RE.test(t) ? t : 'application/octet-stream');
+  }
+  function classify(file) { return PHOTO_MIME.has(inferMime(file)) ? 'photo' : 'file'; }
+  function safeName(name, mime) {
+    let base = String(name || 'file').replace(/[/\\]/g, '_').replace(/[^\x20-\x7e]/g, '_').trim();
+    if (!base || base === '.' || base === '..') base = 'file';
+    base = base.slice(0, 120);
+    if (!/\.[a-z0-9]{1,8}$/i.test(base) && MIME_EXT[mime]) base += '.' + MIME_EXT[mime];
+    return base;
+  }
+  function dimensions(blob) {
+    return new Promise(res => {
+      const u = URL.createObjectURL(blob), i = new Image();
+      i.onload = () => { URL.revokeObjectURL(u); res({ width: i.naturalWidth || null, height: i.naturalHeight || null }); };
+      i.onerror = () => { URL.revokeObjectURL(u); res({ width: null, height: null }); };
+      i.src = u;
+    });
+  }
+  async function upload(blob, { name, mime, kind, onProgress }) {
+    if (blob.size > APP.maxAttachmentBytes) throw codeError('too_large');
+    const clean = safeName(name, mime);
+    const path = `${state.conversation.id}/${state.user.id}/${uuid()}-${clean}`;
+    if (onProgress) onProgress(15);
+    const { error } = await sb.storage.from(APP.bucket).upload(path, blob, { contentType: mime, upsert: false });
+    if (error) { if (/row-level security|not allowed/i.test(error.message || '')) throw codeError('storage_denied'); throw error; }
+    if (onProgress) onProgress(85);
+    const dims = kind === 'photo' ? await dimensions(blob) : { width: null, height: null };
+    return { path, original_name: clean, mime_type: mime, size_bytes: blob.size, ...dims };
+  }
+  return { inferMime, classify, upload };
+})();
+
+/* CHAT */
+const Chat = (() => {
+  const scrollEl = () => $('#msgScroll');
+  const listEl = () => $('#msgList');
+  const inputEl = () => $('#chatInput');
+  let stick = true, unseen = 0, lastTypingAt = 0, stopTypingTimer = null, expiryTimer = null, loadedForUser = null;
+
+  function sorted() {
+    return Array.from(state.messages.values())
+      .filter(m => !isExpired(m.expires_at))
+      .sort((a, b) => a.seq !== b.seq ? a.seq - b.seq : Date.parse(a.created_at) - Date.parse(b.created_at));
+  }
+  function isDeleted(m) { return Boolean(m.deleted_for_everyone_at || m.deleted_for_everyone); }
+  function isMine(m) { return state.user && m.sender_id === state.user.id; }
+  function canEdit(m) { return isMine(m) && m.kind === 'text' && !isDeleted(m) && !parseSystemBody(m.body) && !isExpired(m.expires_at) && serverNow() - Date.parse(m.created_at) < 900000; }
+  function canDelete(m) { return isMine(m) && !isDeleted(m) && !parseSystemBody(m.body) && !isExpired(m.expires_at) && serverNow() - Date.parse(m.created_at) < 86400000; }
+  function snippetOf(m) {
+    if (!m) return 'Message';
+    if (isDeleted(m)) return 'This message was deleted';
+    if (m.kind === 'text') return truncate(m.body || '', 80) || 'Message';
+    const n = (m.attachments || []).length;
+    if (m.kind === 'photo') return n > 1 ? `${n} photos` : 'Photo';
+    if (m.kind === 'sticker') return n > 1 ? `${n} stickers` : 'Sticker';
+    return truncate((m.attachments && m.attachments[0] && m.attachments[0].original_name) || 'File', 60);
+  }
+  function atBottom() { const s = scrollEl(); return s.scrollHeight - s.scrollTop - s.clientHeight < 64; }
+  function toBottom() { const s = scrollEl(); s.scrollTop = s.scrollHeight; stick = true; unseen = 0; renderNewPill(); }
+  function renderNewPill() { const p = $('#newPill'); p.hidden = unseen <= 0; if (unseen > 0) p.textContent = unseen === 1 ? 'New message ↓' : `${unseen} new messages ↓`; }
+  function partnerDisplayName() { return (state.partner && state.partner.display_name) || 'Chat'; }
+
   function renderHeader() {
     const title = $('#chatTitle'), pres = $('#chatPresence'), av = $('#chatAvatar');
-    if (!state.partner || state.auth.status !== 'signed_in') {
-      title.textContent = 'Chat'; pres.textContent = ''; pres.classList.remove('online');
-      if (av) av.hidden = true;
+    if (state.auth.status !== 'signed_in' || !state.partner) {
+      title.textContent = 'Chat'; pres.textContent = ''; pres.className = 'chat-presence';
+      if (av) av.textContent = '';
       return;
     }
-    if (av) { av.hidden = false; paintAvatar(av, state.partner, 'C'); }
-    title.textContent = state.partner.display_name || 'Chat';
-    let t;
-    if (state.typing.partnerTyping) t = 'typing…';
-    else if (state.presence.partnerOnline) t = 'Online';
-    else if (state.partner.last_seen_at) t = `Last seen ${relativeDayTime(state.partner.last_seen_at)}`;
-    else t = 'Offline';
-    pres.textContent = t;
-    pres.classList.toggle('online', state.presence.partnerOnline || state.typing.partnerTyping);
+    const name = partnerDisplayName();
+    title.textContent = name;
+    paintAvatar(av, state.partner, name);
+    let text = '', online = false;
+    if (state.typing.partnerTyping) { text = 'typing…'; online = true; }
+    else if (state.presence.partnerOnline) { text = 'online'; online = true; }
+    else if (state.partner.last_seen_at) text = `last seen ${relativeDayTime(state.partner.last_seen_at)}`;
+    pres.textContent = text;
+    pres.className = online ? 'chat-presence online' : 'chat-presence';
   }
-  function renderNotice() {
-    const box = $('#chatNotice'), show = !noticeDismissed && Push.canPrompt();
-    box.hidden = !show; if (!show) { box.replaceChildren(); return; }
-    box.replaceChildren(h('div', { class: 'notice' },
-      h('span', { text: 'Turn on notifications to know when a message arrives. They only ever say “New message”.' }),
-      h('div', { class: 'notice-actions' },
-        h('button', { class: 'btn-chip', type: 'button', 'data-action': 'notif-later' }, 'Not now'),
-        h('button', { class: 'btn-chip primary', type: 'button', 'data-action': 'notif-enable' }, 'Turn on'))));
-  }
-  function dismissNotice() { noticeDismissed = true; renderNotice(); }
 
-  /* ---------- list helpers ---------- */
-  function setStatus(content) { const s = $('#listStatus'); if (!content) { s.hidden = true; s.replaceChildren(); } else { s.hidden = false; s.replaceChildren(content); } }
-  function updateEmpty() { if (state.messagesLoaded && !els.size && !pendEls.size) setStatus(stateBlock({ text: 'No messages yet.' })); else if (state.messagesLoaded) setStatus(null); }
-  function normalizeSeparators() {
-    listEl.querySelectorAll('.day-sep').forEach(n => n.remove());
-    let lastKey = null;
-    for (const node of Array.from(listEl.children)) {
-      const key = node.dataset.day;
-      if (key && key !== lastKey) { listEl.insertBefore(h('div', { class: 'day-sep', role: 'separator', text: dayLabel(new Date(node.dataset.ts)) }), node); lastKey = key; }
-    }
-    updateEmpty();
+  function renderContext() {
+    const box = $('#composerContext');
+    if (!state.replyingTo && !state.editingMessage) { box.hidden = true; box.replaceChildren(); return; }
+    const editing = Boolean(state.editingMessage);
+    const label = editing ? 'Editing message' : `Replying to ${isMine(state.replyingTo) ? 'yourself' : partnerDisplayName()}`;
+    const snippet = editing ? truncate(state.editingMessage.body || '', 80) : snippetOf(state.replyingTo);
+    const cancel = h('button', { class: 'icon-btn small', type: 'button', 'aria-label': 'Cancel' }, svgEl(ICON.close));
+    cancel.addEventListener('click', cancelContext);
+    box.replaceChildren(h('div', { class: 'context-text' }, h('span', { class: 'context-label', text: label }), h('span', { class: 'context-snippet', text: snippet })), cancel);
+    box.hidden = false;
   }
-  function insertConfirmedEl(el, seq) {
-    const confirmed = listEl.querySelectorAll('.msg[data-seq]');
-    for (let i = confirmed.length - 1; i >= 0; i--) { if (Number(confirmed[i].dataset.seq) < seq) { confirmed[i].after(el); return; } }
-    const first = listEl.querySelector('.msg');
-    if (first) listEl.insertBefore(el, first); else listEl.append(el);
+  function cancelContext() {
+    const wasEditing = Boolean(state.editingMessage);
+    state.replyingTo = null; state.editingMessage = null;
+    if (wasEditing) { inputEl().value = ''; sizeInput(); }
+    renderContext(); updateSend();
   }
-  const isNearBottom = () => scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 140;
-  function scrollToBottom(smooth = false) { scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto' }); stick = true; $('#newPill').hidden = true; }
-  function onMediaLoaded() { if (stick && active) scrollToBottom(); }
-  function oldestSeq() { let m = null; for (const x of state.messages.values()) if (m === null || x.seq < m) m = x.seq; return m; }
+  function updateSend() {
+    const hasText = inputEl().value.trim().length > 0;
+    $('#sendBtn').disabled = state.editingMessage ? !hasText : !(hasText || state.selected.items.length);
+  }
+  function sizeInput() {
+    const i = inputEl(); i.style.height = 'auto';
+    i.style.height = Math.min(i.scrollHeight, 140) + 'px';
+  }
 
-  /* ---------- rendering ---------- */
-  function summary(m) {
-    if (!m) return 'Message unavailable';
-    if (m.deleted_for_everyone_at) return 'This message was deleted';
-    if (m.kind === 'text') return truncate(m.body, 90);
-    if (m.kind === 'photo') return 'Photo';
-    if (m.kind === 'sticker') return 'Sticker';
-    const a = m.attachments && m.attachments[0]; return a ? `File · ${a.original_name}` : 'File';
-  }
-  function replySource(id) { return state.messages.get(id) || replyCache.get(id) || null; }
-  function renderQuote(id) {
-    const src = replySource(id), gone = !src || isExpired(src.expires_at);
-    const who = gone ? '' : (src.sender_id === me() ? 'You' : partnerName());
-    return h('button', { class: 'quote', type: 'button', 'data-action': 'jump-to', 'data-target': id }, who ? h('span', { class: 'quote-who', text: who }) : null, h('span', { class: 'quote-text', text: gone ? 'Message unavailable' : summary(src) }));
-  }
-  function bindImage(img, path) {
-    let retried = false;
-    const box = img.parentElement;
-    const load = () => SignedUrls.get(path).then(u => { img.src = u; }).catch(() => box.classList.add('broken'));
-    img.addEventListener('error', () => { if (!retried) { retried = true; SignedUrls.invalidate(path); load(); } else box.classList.add('broken'); });
-    img.addEventListener('load', () => { box.classList.add('loaded'); onMediaLoaded(); });
-    load();
-  }
-  function galleryCols(n) { return n === 1 ? 1 : (n === 2 || n === 4) ? 2 : 3; }
-  function renderGallery(m) {
-    const atts = m.attachments || [];
-    if (!atts.length) return h('div', { class: 'att-missing', text: 'Photo unavailable' });
-    const g = h('div', { class: `gallery${atts.length === 1 ? ' single' : ''}`, style: `grid-template-columns:repeat(${galleryCols(atts.length)},1fr)` });
-    atts.forEach((a, i) => {
-      const b = h('button', { class: 'thumb', type: 'button', 'data-action': 'open-photo', 'data-mid': m.id, 'data-index': i, 'aria-label': `Photo ${i + 1} of ${atts.length}` });
-      if (atts.length === 1 && a.width && a.height) b.style.aspectRatio = `${a.width} / ${a.height}`;
-      const img = h('img', { alt: '', decoding: 'async', loading: 'lazy' }); b.append(img); g.append(b); bindImage(img, a.storage_path);
-    });
-    return g;
-  }
-  function renderStickers(m) {
-    const atts = m.attachments || [];
-    if (!atts.length) return h('div', { class: 'att-missing', text: 'Sticker unavailable' });
-    const w = h('div', { class: 'stickers' });
-    atts.forEach(a => { const box = h('div', { class: 'sticker-img' }); const img = h('img', { alt: 'Sticker', decoding: 'async', loading: 'lazy' }); box.append(img); w.append(box); bindImage(img, a.storage_path); });
-    return w;
-  }
-  function fileCard(name, sub, attrs) { return h(attrs ? 'button' : 'div', { class: 'file-card', ...(attrs || {}) }, svgEl(ICON.file), h('span', { class: 'file-info' }, h('span', { class: 'file-name', text: name }), h('span', { class: 'file-sub', text: sub }))); }
-  function renderFile(m) {
-    const a = m.attachments && m.attachments[0];
-    if (!a) return h('div', { class: 'att-missing', text: 'File unavailable' });
-    return fileCard(a.original_name, `${formatBytes(a.size_bytes)} · ${a.mime_type}`, { type: 'button', 'data-action': 'open-file', 'data-mid': m.id, 'aria-label': `Download ${a.original_name}` });
-  }
-  function ticks(m) {
-    const seen = Boolean(m.seen_at), del = Boolean(m.delivered_at);
-    const s = h('span', { class: `ticks${seen ? ' seen' : ''}`, role: 'img', 'aria-label': seen ? 'Seen' : del ? 'Delivered' : 'Sent' });
-    s.append(svgEl(seen || del ? ICON.checks : ICON.check)); return s;
-  }
-  function renderReactions(m) {
-    const raw = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
-    const entries = Object.entries(raw).filter(([, em]) => Boolean(em));
-    if (!entries.length) return null;
-    const counts = new Map();
-    for (const [uid, em] of entries) {
-      if (!counts.has(em)) counts.set(em, { count: 0, isMine: false });
-      const info = counts.get(em);
-      info.count++;
-      if (uid === me()) info.isMine = true;
+  function merge(rows, atts) {
+    const byMsg = new Map();
+    for (const a of atts || []) {
+      const l = byMsg.get(a.message_id) || []; l.push(a); byMsg.set(a.message_id, l);
     }
-    const row = h('div', { class: 'reactions-row' });
-    for (const [em, info] of counts.entries()) {
-      const btn = h('button', {
-        class: `reaction-pill${info.isMine ? ' mine' : ''}`,
-        type: 'button',
-        'data-action': 'toggle-reaction',
-        'data-mid': m.id,
-        'data-emoji': em,
-        'aria-label': `Reaction ${em}`
-      }, em, info.count > 1 ? ` ${info.count}` : '');
-      row.append(btn);
+    for (const l of byMsg.values()) l.sort((a, b) => a.position - b.position);
+    for (const r of rows || []) {
+      if (isExpired(r.expires_at)) { state.messages.delete(r.id); continue; }
+      const ex = state.messages.get(r.id);
+      const attachments = byMsg.has(r.id) ? byMsg.get(r.id) : (ex ? ex.attachments : []);
+      state.messages.set(r.id, { ...ex, ...r, attachments });
     }
-    return row;
   }
-  function renderMessageEl(m) {
-    const mine = m.sender_id === me(), deleted = Boolean(m.deleted_for_everyone_at), d = new Date(m.created_at);
-    const reacRow = !deleted ? renderReactions(m) : null;
-    const el = h('div', {
-      class: `msg ${mine ? 'mine' : 'theirs'} kind-${deleted ? 'deleted' : m.kind}${reacRow ? ' has-reactions' : ''}`,
-      'data-id': m.id, 'data-seq': m.seq, 'data-day': dayKeyOf(d), 'data-ts': m.created_at
-    });
-    if (!deleted) el.append(h('div', { class: 'swipe-reply-badge', 'aria-hidden': 'true' }, svgEl(ICON.reply)));
-    const bubble = h('div', { class: `bubble${!deleted && m.kind === 'sticker' ? ' bare' : ''}` });
+  async function attachmentsFor(ids) {
+    if (!ids.length) return [];
+    const { data, error } = await sb.from('message_attachments').select(ATT_COLS).in('message_id', ids).order('position', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function enter() {
+    if (state.auth.status !== 'signed_in') return;
+    if (loadedForUser && loadedForUser !== state.user.id) reset();
+    loadedForUser = state.user.id;
+    renderHeader(); renderContext();
+    if (!state.messagesLoaded) {
+      setStatus({ spinner: true });
+      try {
+        await Conversation.load();
+        await loadLatest();
+        state.messagesLoaded = true;
+        renderMessages({ toEnd: true });
+      } catch (e) {
+        setStatus({ title: 'Unable to load messages', text: friendlyError(e), actions: [h('button', { class: 'btn btn-quiet', type: 'button', 'data-action': 'chat-retry' }, 'Retry')] });
+        return;
+      }
+    } else {
+      await Conversation.refreshProfiles();
+      await Conversation.refreshTheme();
+      renderMessages();
+      if (stick) toBottom();
+    }
+    startExpiry();
+    markDeliveredAndSeen();
+    Push.maybeNudge();
+  }
+  function leave() {
+    clearInterval(expiryTimer); expiryTimer = null;
+    clearTimeout(stopTypingTimer);
+    Realtime.sendTyping(false);
+  }
+  function reset() {
+    state.messages.clear(); state.pending.clear();
+    state.selected = { kind: null, items: [] };
+    state.replyingTo = null; state.editingMessage = null;
+    state.messagesLoaded = false; state.hasMoreOlder = true; state.loadingOlder = false;
+    unseen = 0; stick = true; loadedForUser = null;
+    listEl().replaceChildren();
+    $('#listStatus').hidden = true; $('#chatNotice').hidden = true;
+    renderContext(); renderNewPill();
+  }
+  function setStatus(opts) {
+    const s = $('#listStatus');
+    if (!opts) { s.hidden = true; s.replaceChildren(); return; }
+    s.replaceChildren(stateBlock(opts)); s.hidden = false;
+  }
+
+  async function loadLatest() {
+    const convId = state.conversation.id;
+    const { data, error } = await sb.from('messages').select(MSG_COLS).eq('conversation_id', convId).order('seq', { ascending: false }).limit(APP.pageSize);
+    if (error) throw error;
+    const rows = data || [];
+    state.hasMoreOlder = rows.length === APP.pageSize;
+    const atts = await attachmentsFor(rows.map(r => r.id));
+    merge(rows, atts);
+  }
+  async function loadOlder() {
+    if (state.loadingOlder || !state.hasMoreOlder || !state.messagesLoaded) return;
+    const cur = sorted(); if (!cur.length) return;
+    state.loadingOlder = true; $('#olderLoader').hidden = false;
+    const s = scrollEl(), prevH = s.scrollHeight, prevTop = s.scrollTop;
+    try {
+      const { data, error } = await sb.from('messages').select(MSG_COLS).eq('conversation_id', state.conversation.id).lt('seq', cur[0].seq).order('seq', { ascending: false }).limit(APP.pageSize);
+      if (error) throw error;
+      const rows = data || [];
+      if (rows.length < APP.pageSize) state.hasMoreOlder = false;
+      const atts = await attachmentsFor(rows.map(r => r.id));
+      merge(rows, atts);
+      renderMessages();
+      s.scrollTop = prevTop + (s.scrollHeight - prevH);
+    } catch (e) { console.error(e); }
+    finally { state.loadingOlder = false; $('#olderLoader').hidden = true; }
+  }
+  async function syncMissed() {
+    if (!state.conversation || !state.messagesLoaded) return;
+    const cur = sorted(), tail = cur[cur.length - 1];
+    try {
+      let q = sb.from('messages').select(MSG_COLS).eq('conversation_id', state.conversation.id).order('seq', { ascending: true }).limit(100);
+      if (tail) q = q.gt('seq', tail.seq);
+      const { data, error } = await q;
+      if (error) throw error;
+      const rows = data || [];
+      if (rows.length) {
+        const atts = await attachmentsFor(rows.map(r => r.id));
+        merge(rows, atts);
+        renderMessages({ toEnd: stick });
+      }
+      if (state.currentScreen === 'chat') markDeliveredAndSeen();
+      else refreshUnread();
+    } catch (e) { console.error(e); }
+  }
+  function onRealtimeReady() { syncMissed(); }
+  function onReconnect() { if (state.conversation) { Realtime.connect(); syncMissed(); } }
+
+  function renderMessages({ toEnd = false } = {}) {
+    const list = sorted(), pending = Array.from(state.pending.values());
+    if (!list.length && !pending.length) {
+      listEl().replaceChildren();
+      setStatus({ title: 'No messages yet', text: 'Send a message, photo, sticker or file to start.' });
+      return;
+    }
+    setStatus(null);
+    const frag = document.createDocumentFragment();
+    let lastDay = '';
+    for (const m of list) {
+      const dk = dayKeyOf(new Date(m.created_at));
+      if (dk !== lastDay) { lastDay = dk; frag.append(h('div', { class: 'day-sep', role: 'separator' }, dayLabel(new Date(m.created_at)))); }
+      const sys = m.kind === 'text' && !isDeleted(m) ? parseSystemBody(m.body) : null;
+      if (sys) frag.append(renderSystemRow(m, sys));
+      else frag.append(renderMessage(m));
+    }
+    for (const p of pending) frag.append(renderPending(p));
+    listEl().replaceChildren(frag);
+    if (toEnd) toBottom();
+  }
+
+  function renderSystemRow(m, sys) {
+    const byMe = isMine(m);
+    const partnerName = partnerDisplayName();
+    let label = '';
+    if (sys.type === 'nickname') {
+      label = byMe
+        ? `You set ${partnerName}'s nickname to "${sys.name}"`
+        : `${partnerName} set your nickname to "${sys.name}"`;
+    } else if (sys.type === 'theme') {
+      label = byMe
+        ? 'You changed the chat theme'
+        : `${partnerName} changed the chat theme`;
+    } else {
+      label = sys.text || 'Chat updated';
+    }
+    return h('div', { class: 'sys-notice', 'data-id': m.id }, label);
+  }
+
+  function renderMessage(m) {
+    const mine = isMine(m), deleted = isDeleted(m), bare = !deleted && m.kind === 'sticker';
+    const row = h('div', { class: `msg ${mine ? 'mine' : 'theirs'} kind-${deleted ? 'deleted' : m.kind}`, 'data-id': m.id });
+    const bubble = h('div', { class: `bubble${bare ? ' bare' : ''}` });
     if (!deleted && m.reply_to_message_id) bubble.append(renderQuote(m.reply_to_message_id));
     if (deleted) bubble.append(h('p', { class: 'tombstone', text: 'This message was deleted' }));
     else if (m.kind === 'text') bubble.append(h('p', { class: 'text' }, renderLinkedText(m.body || '')));
     else if (m.kind === 'photo') bubble.append(renderGallery(m));
     else if (m.kind === 'sticker') bubble.append(renderStickers(m));
     else bubble.append(renderFile(m));
-    const meta = h('span', { class: 'meta' });
-    if (m.edited_at && !deleted) meta.append(h('span', { text: 'edited' }));
-    meta.append(h('time', { datetime: m.created_at, text: fmtTime.format(d) }));
-    if (mine && !deleted) meta.append(ticks(m));
-    bubble.append(meta);
-    if (reacRow) bubble.append(reacRow);
-    el.append(bubble);
-    if (!deleted) el.append(h('button', { class: 'msg-more', type: 'button', 'data-action': 'msg-more', 'aria-label': 'Message actions' }, svgEl(ICON.dots)));
-    return el;
-  }
-  function observeSeen(el, m) { if (io && el && m.sender_id !== me() && !m.seen_at) io.observe(el); }
-  function refreshEl(m) {
-    const old = els.get(m.id); if (!old) return;
-    if (io) io.unobserve(old);
-    const el = renderMessageEl(m); old.replaceWith(el); els.set(m.id, el); observeSeen(el, m);
-    if (m.seen_at) visibleUnseen.delete(Number(m.seq));
-  }
-  function refreshQuotesFor(id) { for (const m of state.messages.values()) if (m.reply_to_message_id === id) refreshEl(m); }
+    bubble.append(renderMeta(m, deleted));
 
-  /* ---------- store operations ---------- */
-  async function hydrate(rows) {
-    const need = rows.filter(r => r.kind !== 'text' && !r.deleted_for_everyone_at && !r.attachments);
-    if (need.length) {
-      const { data, error } = await sb.from('message_attachments').select(ATT_COLS).in('message_id', need.map(r => r.id)).order('position');
-      if (error) throw error;
-      const by = new Map(); for (const a of data || []) { if (!by.has(a.message_id)) by.set(a.message_id, []); by.get(a.message_id).push(a); }
-      need.forEach(r => { r.attachments = by.get(r.id) || []; });
+    const reactionsEl = !deleted ? renderReactions(m) : null;
+    if (reactionsEl) { bubble.append(reactionsEl); row.classList.add('has-reactions'); }
+
+    const swipeBadge = h('div', { class: 'swipe-reply-badge', 'aria-hidden': 'true' }, svgEl(ICON.reply));
+    row.append(swipeBadge, bubble);
+
+    if (!deleted) {
+      const more = h('button', { class: 'msg-more', type: 'button', 'aria-label': 'Message options' }, svgEl(ICON.dots));
+      more.addEventListener('click', () => openMessageActions(m));
+      row.append(more);
+      attachBubbleGestures(row, bubble, swipeBadge, m);
     }
-    rows.forEach(r => { if (!r.attachments) r.attachments = []; if (!r.reactions) r.reactions = {}; });
-    const ids = [...new Set(rows.map(r => r.reply_to_message_id).filter(id => id && !state.messages.has(id) && !replyCache.has(id) && !rows.some(x => x.id === id)))];
-    if (ids.length) {
-      const { data, error } = await sb.from('messages').select(MSG_COLS).in('id', ids);
-      if (!error) { const f = new Map((data || []).map(x => [x.id, x])); ids.forEach(id => replyCache.set(id, f.get(id) || null)); }
-    }
-  }
-  function upsert(row) {
-    const ex = state.messages.get(row.id);
-    if (ex) {
-      Object.assign(ex, row, { attachments: row.attachments || ex.attachments, reactions: row.reactions || {} });
-      if (ex.deleted_for_everyone_at) ex.attachments = [];
-      if (isExpired(ex.expires_at)) { remove(ex.id); return; }
-      refreshEl(ex); refreshQuotesFor(ex.id);
-      if (state.editingMessage && state.editingMessage.id === ex.id && ex.deleted_for_everyone_at) cancelContext();
-      if (replyCache.has(ex.id)) replyCache.set(ex.id, ex);
-      scheduleExpiry(); return;
-    }
-    if (isExpired(row.expires_at)) return;
-    if (!row.attachments) row.attachments = [];
-    if (!row.reactions) row.reactions = {};
-    state.messages.set(row.id, row);
-    const el = renderMessageEl(row); els.set(row.id, el);
-    insertConfirmedEl(el, row.seq); observeSeen(el, row);
-    normalizeSeparators(); scheduleExpiry(); refreshQuotesFor(row.id);
-  }
-  function remove(id) {
-    const m = state.messages.get(id), el = els.get(id);
-    if (el) { if (io) io.unobserve(el); el.remove(); els.delete(id); }
-    if (m) { visibleUnseen.delete(Number(m.seq)); state.messages.delete(id); }
-    replyCache.delete(id);
-    if (state.replyingTo && state.replyingTo.id === id) cancelContext();
-    if (state.editingMessage && state.editingMessage.id === id) cancelContext();
-    refreshQuotesFor(id); normalizeSeparators();
-  }
-  function resetList() {
-    for (const el of els.values()) if (io) io.unobserve(el);
-    els.clear(); state.messages.clear(); visibleUnseen.clear(); listEl.replaceChildren();
-    for (const el of pendEls.values()) listEl.append(el);
+    return row;
   }
 
-  /* ---------- loading ---------- */
-  async function loadInitial() {
-    state.messagesLoaded = false;
-    setStatus(stateBlock({ spinner: true, text: 'Loading messages…' }));
-    try {
-      const { data, error } = await sb.from('messages').select(MSG_COLS).eq('conversation_id', state.conversation.id).order('seq', { ascending: false }).limit(APP.pageSize);
-      if (error) throw error;
-      const rows = (data || []).slice().reverse().filter(r => !isExpired(r.expires_at));
-      await hydrate(rows);
-      resetList();
-      const frag = document.createDocumentFragment();
-      rows.forEach(r => { state.messages.set(r.id, r); const el = renderMessageEl(r); els.set(r.id, el); frag.append(el); });
-      listEl.prepend(frag);
-      state.hasMoreOlder = (data || []).length === APP.pageSize;
-      state.messagesLoaded = true;
-      normalizeSeparators();
-      rows.forEach(r => observeSeen(els.get(r.id), r));
-      requestAnimationFrame(() => scrollToBottom());
-      scheduleExpiry(); scheduleDelivered(maxUndeliveredSeq());
-    } catch (e) {
-      setStatus(stateBlock({ title: 'Unable to load messages', text: friendlyError(e, 'Please try again.'), actions: [h('button', { class: 'btn btn-quiet', type: 'button', 'data-action': 'retry-chat' }, 'Retry')] }));
+  function renderReactions(m) {
+    const rx = m.reactions;
+    if (!rx || typeof rx !== 'object') return null;
+    const counts = new Map();
+    for (const [uid, emoji] of Object.entries(rx)) {
+      if (!emoji) continue;
+      const cur = counts.get(emoji) || { count: 0, mine: false };
+      cur.count += 1;
+      if (state.user && uid === state.user.id) cur.mine = true;
+      counts.set(emoji, cur);
     }
+    if (!counts.size) return null;
+    const row = h('div', { class: 'reactions-row' });
+    for (const [emoji, info] of counts.entries()) {
+      const pill = h('button', { class: `reaction-pill${info.mine ? ' mine' : ''}`, type: 'button', 'aria-label': `React with ${emoji}` },
+        emoji, info.count > 1 ? ` ${info.count}` : '');
+      pill.addEventListener('click', e => { e.stopPropagation(); toggleReaction(m, emoji); });
+      row.append(pill);
+    }
+    return row;
   }
-  async function loadOlder() {
-    if (state.loadingOlder || !state.hasMoreOlder || !state.messagesLoaded) return;
-    const oldest = oldestSeq(); if (oldest === null) return;
-    state.loadingOlder = true; $('#olderLoader').hidden = false;
-    try {
-      const { data, error } = await sb.from('messages').select(MSG_COLS).eq('conversation_id', state.conversation.id).lt('seq', oldest).order('seq', { ascending: false }).limit(APP.pageSize);
-      if (error) throw error;
-      const rows = (data || []).slice().reverse().filter(r => !isExpired(r.expires_at) && !state.messages.has(r.id));
-      await hydrate(rows);
-      const prevH = scrollEl.scrollHeight, prevTop = scrollEl.scrollTop;
-      const frag = document.createDocumentFragment();
-      rows.forEach(r => { state.messages.set(r.id, r); const el = renderMessageEl(r); els.set(r.id, el); frag.append(el); });
-      listEl.prepend(frag); normalizeSeparators();
-      rows.forEach(r => observeSeen(els.get(r.id), r));
-      scrollEl.scrollTop = prevTop + (scrollEl.scrollHeight - prevH);
-      state.hasMoreOlder = (data || []).length === APP.pageSize;
-      scheduleExpiry();
-    } catch (e) { toast(friendlyError(e, 'Unable to load older messages.'), 'error'); }
-    finally { state.loadingOlder = false; $('#olderLoader').hidden = true; }
+
+  function renderQuote(id) {
+    const t = state.messages.get(id);
+    const who = !t ? 'Message' : (isMine(t) ? 'You' : partnerDisplayName());
+    const btn = h('button', { class: 'quote', type: 'button', 'aria-label': 'Jump to replied message' },
+      h('span', { class: 'quote-who', text: who }),
+      h('span', { class: 'quote-text', text: t ? snippetOf(t) : 'Original message unavailable' }));
+    btn.addEventListener('click', () => jumpTo(id));
+    return btn;
   }
-  const FIELDS = ['body', 'delivered_at', 'seen_at', 'expires_at', 'edited_at', 'deleted_for_everyone_at', 'reply_to_message_id'];
-  async function reconcile() {
-    if (!state.messagesLoaded || !state.conversation || reconciling) return;
-    const oldest = oldestSeq();
-    if (oldest === null) { loadInitial(); return; }
-    reconciling = true;
-    try {
-      const { data, error } = await sb.from('messages').select(MSG_COLS).eq('conversation_id', state.conversation.id).gte('seq', oldest).order('seq', { ascending: true }).limit(1000);
-      if (error) throw error;
-      const fresh = new Map((data || []).map(r => [r.id, r]));
-      for (const id of [...state.messages.keys()]) if (!fresh.has(id)) remove(id);
-      const live = (data || []).filter(r => !isExpired(r.expires_at));
-      const added = live.filter(r => !state.messages.has(r.id));
-      added.forEach(matchPending);
-      await hydrate(added);
-      const wasStick = stick;
-      for (const r of live) {
-        const ex = state.messages.get(r.id);
-        const reacChanged = ex && JSON.stringify(ex.reactions || {}) !== JSON.stringify(r.reactions || {});
-        if (!ex || reacChanged || FIELDS.some(k => ex[k] !== r[k])) upsert(r);
+  function renderGallery(m) {
+    const list = m.attachments || [];
+    if (!list.length) return h('div', { class: 'att-missing', text: 'Photo unavailable' });
+    const cols = list.length === 1 ? 1 : (list.length === 2 || list.length === 4 ? 2 : 3);
+    const grid = h('div', { class: `gallery${list.length === 1 ? ' single' : ''}`, style: `grid-template-columns:repeat(${cols},1fr)` });
+    list.forEach((a, idx) => {
+      const btn = h('button', { class: 'thumb', type: 'button', 'aria-label': `Photo ${idx + 1} of ${list.length}` });
+      const img = h('img', { alt: '' });
+      img.addEventListener('load', () => btn.classList.add('loaded'));
+      img.addEventListener('error', () => { btn.classList.add('broken'); SignedUrls.drop(a.storage_path); });
+      SignedUrls.get(a.storage_path).then(u => { img.src = u; }, () => btn.classList.add('broken'));
+      btn.addEventListener('click', () => Lightbox.show(list, idx));
+      btn.append(img); grid.append(btn);
+    });
+    return grid;
+  }
+  function renderStickers(m) {
+    const list = m.attachments || [];
+    if (!list.length) return h('div', { class: 'att-missing', text: 'Sticker unavailable' });
+    const wrap = h('div', { class: 'stickers' });
+    for (const a of list) {
+      const box = h('div', { class: 'sticker-img' });
+      const img = h('img', { alt: 'Sticker' });
+      img.addEventListener('load', () => box.classList.add('loaded'));
+      img.addEventListener('error', () => { box.classList.add('broken'); SignedUrls.drop(a.storage_path); });
+      SignedUrls.get(a.storage_path).then(u => { img.src = u; }, () => box.classList.add('broken'));
+      box.append(img); wrap.append(box);
+    }
+    return wrap;
+  }
+  function renderFile(m) {
+    const a = (m.attachments || [])[0];
+    if (!a) return h('div', { class: 'att-missing', text: 'File unavailable' });
+    const sub = [formatBytes(a.size_bytes), a.mime_type].filter(Boolean).join(' · ');
+    const btn = h('button', { class: 'file-card', type: 'button' }, svgEl(ICON.file),
+      h('span', { class: 'file-info' }, h('span', { class: 'file-name', text: a.original_name || 'File' }), h('span', { class: 'file-sub', text: sub })));
+    btn.addEventListener('click', async () => {
+      try { const u = await SignedUrls.get(a.storage_path); window.open(u, '_blank', 'noopener,noreferrer'); }
+      catch (e) { toast(friendlyError(e, 'This file is no longer available.'), 'error'); }
+    });
+    return btn;
+  }
+  function renderMeta(m, deleted) {
+    const mine = isMine(m), meta = h('div', { class: 'meta' });
+    if (!deleted && m.edited_at) meta.append(h('span', { text: 'edited' }));
+    meta.append(h('time', { dateTime: m.created_at, text: fmtTime.format(new Date(m.created_at)) }));
+    if (mine) {
+      const seen = Boolean(m.seen_at), del = Boolean(m.delivered_at);
+      const t = h('span', { class: `ticks${seen ? ' seen' : ''}`, 'aria-label': seen ? 'Seen' : (del ? 'Delivered' : 'Sent') });
+      t.append(svgEl(seen || del ? ICON.checks : ICON.check));
+      meta.append(t);
+    }
+    return meta;
+  }
+  function renderPending(p) {
+    const row = h('div', { class: 'msg mine pending', 'data-pending': p.clientId });
+    const bubble = h('div', { class: 'bubble' });
+    const label = p.kind === 'text' ? truncate(p.body, 200) : (p.kind === 'photo' ? `Uploading ${p.items.length} photo${p.items.length > 1 ? 's' : ''}…` : p.kind === 'sticker' ? 'Sending sticker…' : `Uploading ${p.items[0].name}…`);
+    bubble.append(h('p', { class: 'text', text: label }));
+    if (p.status === 'sending') {
+      const bar = h('div', { class: 'progress' }, h('span', { style: `width:${p.progress}%` }));
+      const meta = h('div', { class: 'meta' }, h('span', { class: 'ticks', 'aria-label': 'Sending' }, svgEl(ICON.clock)));
+      bubble.append(bar, meta);
+    } else {
+      const meta = h('div', { class: 'meta' }, h('span', { class: 'failed-text', text: 'Failed' }));
+      const retry = h('button', { class: 'btn-chip primary', type: 'button' }, 'Retry'); retry.addEventListener('click', () => retryPending(p.clientId));
+      const disc = h('button', { class: 'btn-chip', type: 'button' }, 'Discard'); disc.addEventListener('click', () => { state.pending.delete(p.clientId); renderMessages(); });
+      row.append(h('div', { class: 'pending-actions' }, retry, disc));
+      bubble.append(meta);
+    }
+    row.append(bubble);
+    return row;
+  }
+
+  function attachBubbleGestures(row, bubble, swipeBadge, m) {
+    let startX = 0, startY = 0, dx = 0, swiping = false, lpTimer = null;
+    const clearLp = () => { clearTimeout(lpTimer); lpTimer = null; };
+    bubble.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY; dx = 0; swiping = false;
+      lpTimer = setTimeout(() => {
+        lpTimer = null;
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
+        openMessageActions(m);
+      }, 420);
+    }, { passive: true });
+    bubble.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      const curDx = t.clientX - startX;
+      const curDy = t.clientY - startY;
+      if (Math.abs(curDx) > 10 || Math.abs(curDy) > 10) clearLp();
+      if (!swiping && curDx > 14 && Math.abs(curDx) > Math.abs(curDy) * 1.4) swiping = true;
+      if (swiping) {
+        dx = Math.max(0, Math.min(72, curDx));
+        bubble.style.transition = 'none';
+        bubble.style.transform = `translateX(${dx}px)`;
+        const ratio = Math.min(1, dx / 54);
+        swipeBadge.style.opacity = String(ratio);
+        swipeBadge.style.transform = `scale(${0.6 + 0.4 * ratio})`;
       }
-      normalizeSeparators();
-      if (wasStick && active) scrollToBottom();
-      scheduleDelivered(maxUndeliveredSeq());
-    } catch (e) { console.error(e); }
-    finally { reconciling = false; }
-  }
-
-  /* ---------- realtime handlers ---------- */
-  function matchPending(row) {
-    if (!row.client_message_id || !state.pending.has(row.client_message_id)) return;
-    const p = state.pending.get(row.client_message_id);
-    p.confirmed = true; state.pending.delete(p.cid);
-    const el = pendEls.get(p.cid); if (el) el.remove(); pendEls.delete(p.cid);
-    Attach.revoke(p.items);
-  }
-  async function onRemoteInsert(row) {
-    if (!row || !state.conversation || row.conversation_id !== state.conversation.id) return;
-    const mine = row.sender_id === me();
-    if (!mine) { scheduleDelivered(row.seq); refreshUnread(); }
-    else matchPending(row);
-    if (!state.messagesLoaded) return;
-    const wasStick = stick;
-    try { await hydrate([row]); } catch (e) { console.error(e); }
-    upsert(row);
-    if (!active) return;
-    if (mine || wasStick) scrollToBottom(true); else $('#newPill').hidden = false;
-  }
-  async function onRemoteUpdate(row) {
-    if (!row || !state.conversation || row.conversation_id !== state.conversation.id) return;
-    if (row.sender_id !== me()) refreshUnread();
-    if (!state.messagesLoaded) return;
-    if (state.messages.has(row.id)) { upsert(row); return; }
-    const oldest = oldestSeq();
-    if (oldest !== null && row.seq > oldest && !isExpired(row.expires_at)) { try { await hydrate([row]); } catch (e) { console.error(e); } upsert(row); }
-  }
-  function onRemoteDelete(old) { if (old && old.id && (state.messages.has(old.id) || replyCache.has(old.id))) remove(old.id); }
-  function onAttachmentChange(p) {
-    if (p.eventType === 'INSERT' && p.new) {
-      const m = state.messages.get(p.new.message_id);
-      if (m && !m.deleted_for_everyone_at && !m.attachments.some(a => a.id === p.new.id)) { m.attachments = m.attachments.concat(p.new).sort((a, b) => a.position - b.position); refreshEl(m); }
-    } else if (p.eventType === 'DELETE' && p.old && p.old.id) {
-      for (const m of state.messages.values()) if (m.attachments.some(a => a.id === p.old.id)) { m.attachments = m.attachments.filter(a => a.id !== p.old.id); refreshEl(m); break; }
-    }
-  }
-
-  /* ---------- delivered / seen / unread / expiry ---------- */
-  function maxUndeliveredSeq() { let s = 0; for (const m of state.messages.values()) if (m.sender_id !== me() && !m.delivered_at && m.seq > s) s = m.seq; return s; }
-  const flushDelivered = debounce(async () => {
-    if (!state.conversation || deliveredTarget <= deliveredSent) return;
-    const target = deliveredTarget;
-    const { error } = await sb.rpc('mark_messages_delivered', { p_conversation_id: state.conversation.id, p_up_to_seq: target });
-    if (error) console.warn(error); else deliveredSent = Math.max(deliveredSent, target);
-  }, 400);
-  function scheduleDelivered(seq) { seq = Number(seq) || 0; if (!seq) return; deliveredTarget = Math.max(deliveredTarget, seq); flushDelivered(); }
-  async function backfillDelivered() {
-    const { data, error } = await sb.from('messages').select('seq').eq('conversation_id', state.conversation.id).neq('sender_id', me()).is('delivered_at', null).order('seq', { ascending: false }).limit(1);
-    if (!error && data && data[0]) scheduleDelivered(data[0].seq);
-  }
-  const flushSeen = debounce(async () => {
-    if (!state.conversation || seenTarget <= seenSent || !canMarkSeen()) return;
-    const target = seenTarget;
-    const { error } = await sb.rpc('mark_messages_seen', { p_conversation_id: state.conversation.id, p_up_to_seq: target });
-    if (error) { console.warn(error); return; }
-    seenSent = Math.max(seenSent, target); refreshUnread();
-  }, 350);
-  function canMarkSeen() { return active && state.currentScreen === 'chat' && document.visibilityState === 'visible' && !Lightbox.isOpen(); }
-  function maybeMarkSeen() {
-    if (!canMarkSeen() || !visibleUnseen.size) return;
-    const max = Math.max(...visibleUnseen);
-    if (max > seenTarget) seenTarget = max;
-    if (seenTarget > seenSent) flushSeen();
-  }
-  const refreshUnread = debounce(async () => {
-    if (!sb || !state.conversation || !state.user) return;
-    const { count, error } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('conversation_id', state.conversation.id).neq('sender_id', me()).is('seen_at', null);
-    if (!error) { state.unreadCount = count || 0; Panel.renderBadge(); }
-  }, 600);
-  function scheduleExpiry() {
-    clearTimeout(expiryTimer);
-    let next = Infinity; for (const m of state.messages.values()) if (m.expires_at) next = Math.min(next, Date.parse(m.expires_at));
-    if (next === Infinity) return;
-    expiryTimer = setTimeout(sweepExpired, Math.min(Math.max(0, next - serverNow()) + 250, 2147000000));
-  }
-  function sweepExpired() { for (const m of [...state.messages.values()]) if (isExpired(m.expires_at)) remove(m.id); scheduleExpiry(); }
-
-  /* ---------- sending ---------- */
-  function renderPendingEl(p) {
-    const now = new Date(p.createdLocal);
-    const el = h('div', { class: `msg mine pending kind-${p.kind}`, 'data-cid': p.cid, 'data-day': dayKeyOf(now), 'data-ts': now.toISOString() });
-    const bubble = h('div', { class: `bubble${p.kind === 'sticker' ? ' bare' : ''}` });
-    if (p.replyTo) bubble.append(renderQuote(p.replyTo));
-    if (p.kind === 'text') bubble.append(h('p', { class: 'text' }, renderLinkedText(p.body)));
-    else if (p.kind === 'photo') { const g = h('div', { class: `gallery${p.items.length === 1 ? ' single' : ''}`, style: `grid-template-columns:repeat(${galleryCols(p.items.length)},1fr)` }); p.items.forEach(it => g.append(h('div', { class: 'thumb loaded' }, it.previewUrl ? h('img', { src: it.previewUrl, alt: '' }) : null))); bubble.append(g); }
-    else if (p.kind === 'sticker') { const w = h('div', { class: 'stickers' }); p.items.forEach(it => w.append(h('div', { class: 'sticker-img loaded' }, h('img', { src: it.previewUrl, alt: '' })))); bubble.append(w); }
-    else { const it = p.items[0]; bubble.append(fileCard(it.name, `${formatBytes(it.size)} · ${it.mime}`)); }
-    if (p.items && p.items.length && p.status === 'sending') bubble.append(h('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Upload progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0 }, h('span')));
-    const meta = h('span', { class: 'meta' });
-    if (p.status === 'failed') meta.append(h('span', { class: 'failed-text', text: p.error || 'Not sent' }));
-    else meta.append(h('span', { class: 'ticks', role: 'img', 'aria-label': 'Sending' }, svgEl(ICON.clock)));
-    bubble.append(meta); el.append(bubble);
-    if (p.status === 'failed') el.append(h('div', { class: 'pending-actions' }, h('button', { class: 'btn-chip', type: 'button', 'data-action': 'retry-pending', 'data-cid': p.cid }, 'Retry'), h('button', { class: 'btn-chip', type: 'button', 'data-action': 'discard-pending', 'data-cid': p.cid }, 'Remove')));
-    return el;
-  }
-  function paintPending(p) {
-    const old = pendEls.get(p.cid), el = renderPendingEl(p);
-    if (old) old.replaceWith(el); else listEl.append(el);
-    pendEls.set(p.cid, el); updateProgress(p);
-  }
-  function updateProgress(p) {
-    if (!p.items || !p.items.length) return;
-    const el = pendEls.get(p.cid); const bar = el && el.querySelector('.progress'); if (!bar) return;
-    const total = p.items.reduce((s, i) => s + i.size, 0) || 1, done = p.items.reduce((s, i) => s + (i.path ? i.size : i.loaded), 0);
-    const pct = Math.min(100, Math.round((done / total) * 100));
-    bar.firstChild.style.width = `${pct}%`; bar.setAttribute('aria-valuenow', pct);
-  }
-  function addPending(p) { state.pending.set(p.cid, p); paintPending(p); normalizeSeparators(); if (active) scrollToBottom(true); }
-  async function runPending(p) {
-    if (p.running || p.confirmed) return;
-    p.running = true; p.status = 'sending'; p.error = null; paintPending(p);
-    try {
-      if (!state.conversation) await Conversation.load();
-      const convId = state.conversation.id, uid = me();
-      for (const it of p.items || []) {
-        if (it.path) continue;
-        const path = `${convId}/${uid}/${uuid()}.${Attach.extFor(it)}`;
-        await Attach.upload(path, it.blob, it.mime, loaded => { it.loaded = loaded; updateProgress(p); });
-        it.path = path; updateProgress(p);
+    }, { passive: true });
+    const endTouch = () => {
+      clearLp();
+      if (swiping) {
+        const triggered = dx >= 54;
+        bubble.style.transition = ''; bubble.style.transform = '';
+        swipeBadge.style.opacity = '0'; swipeBadge.style.transform = 'scale(.6)';
+        swiping = false; dx = 0;
+        if (triggered) { if (navigator.vibrate) try { navigator.vibrate(12); } catch {} startReply(m); }
       }
-      const t0 = Date.now();
-      const { data, error } = await sb.rpc('send_message', {
-        p_conversation_id: convId, p_kind: p.kind, p_body: p.kind === 'text' ? p.body : null, p_reply_to: p.replyTo || null,
-        p_attachments: (p.items || []).map(i => ({ storage_path: i.path, original_name: i.name, width: i.width, height: i.height })),
-        p_client_message_id: p.cid
-      });
-      if (error) throw error;
-      const t1 = Date.now(); if (data && data.created_at) state.clockOffsetMs = Date.parse(data.created_at) - Math.round((t0 + t1) / 2);
-      if (p.confirmed) return;
-      matchPending(data);
-      if (state.messagesLoaded && !state.messages.has(data.id)) { await hydrate([data]); upsert(data); }
-      if (active) scrollToBottom(true);
-    } catch (e) {
-      if (p.confirmed) return;
-      p.status = 'failed'; p.error = friendlyError(e, 'Not sent'); paintPending(p);
-    } finally { p.running = false; }
-  }
-  function sendText(text) {
-    const p = { cid: uuid(), kind: 'text', body: text, items: [], replyTo: state.replyingTo ? state.replyingTo.id : null, status: 'sending', createdLocal: Date.now() };
-    if (state.replyingTo) cancelContext();
-    addPending(p); runPending(p);
-  }
-  function sendAttachments(kind, items) {
-    if (!items || !items.length) return;
-    const p = { cid: uuid(), kind, body: null, items, replyTo: state.replyingTo ? state.replyingTo.id : null, status: 'sending', createdLocal: Date.now() };
-    if (state.replyingTo) cancelContext();
-    addPending(p); runPending(p);
-  }
-  function retryPending(cid) { const p = state.pending.get(cid); if (p) runPending(p); }
-  function discardPending(cid) {
-    const p = state.pending.get(cid); if (!p || p.running) return;
-    state.pending.delete(cid); Attach.revoke(p.items);
-    const el = pendEls.get(cid); if (el) el.remove(); pendEls.delete(cid); normalizeSeparators();
+    };
+    bubble.addEventListener('touchend', endTouch, { passive: true });
+    bubble.addEventListener('touchcancel', endTouch, { passive: true });
+    bubble.addEventListener('contextmenu', e => {
+      if (coarsePointer.matches) { e.preventDefault(); clearLp(); openMessageActions(m); }
+    });
   }
 
-  /* ---------- composer ---------- */
-  function autoresize() { inputEl.style.height = 'auto'; inputEl.style.height = `${Math.min(inputEl.scrollHeight, 140)}px`; }
-  function updateSend() { sendBtn.disabled = busy || !/\S/.test(inputEl.value); sendBtn.setAttribute('aria-label', state.editingMessage ? 'Save edit' : 'Send message'); }
-  const Typing = { last: 0, on: false, timer: null,
-    input() { if (!inputEl.value) return this.stop(); const now = Date.now(); if (!this.on || now - this.last > 2500) { Realtime.sendTyping(true); this.last = now; this.on = true; } clearTimeout(this.timer); this.timer = setTimeout(() => this.stop(), 3000); },
-    stop() { clearTimeout(this.timer); if (this.on) { Realtime.sendTyping(false); this.on = false; } } };
-  function startReply(m) {
-    if (!m || m.deleted_for_everyone_at || isExpired(m.expires_at)) return;
-    state.editingMessage = null;
-    state.replyingTo = m;
-    renderContext();
-    inputEl.focus();
-  }
-  function renderContext() {
-    const box = $('#composerContext'), r = state.replyingTo, ed = state.editingMessage;
-    if (!r && !ed) { box.hidden = true; box.replaceChildren(); updateSend(); return; }
-    const label = ed ? 'Editing message' : `Replying to ${r.sender_id === me() ? 'your message' : partnerName()}`;
-    box.hidden = false;
-    box.replaceChildren(h('div', { class: 'context-text' }, h('span', { class: 'context-label', text: label }), h('span', { class: 'context-snippet', text: ed ? truncate(ed.body, 90) : summary(r) })),
-      h('button', { class: 'icon-btn small', type: 'button', 'data-action': 'context-cancel', 'aria-label': ed ? 'Cancel editing' : 'Cancel reply' }, svgEl(ICON.close)));
-    updateSend();
-  }
-  function cancelContext() {
-    if (state.editingMessage) { inputEl.value = ''; autoresize(); }
-    state.replyingTo = null; state.editingMessage = null; renderContext();
-  }
-  async function submit() {
-    if (busy) return;
-    const raw = inputEl.value, text = raw.trim();
-    if (!text) return;
-    if (text.length > APP.maxBodyLength) { toast('Message is too long (max 10,000 characters).', 'error'); return; }
-    if (state.editingMessage) {
-      const m = state.editingMessage;
-      if (text === m.body) { cancelContext(); return; }
-      busy = true; updateSend();
-      const { data, error } = await sb.rpc('edit_message', { p_message_id: m.id, p_body: text });
-      busy = false;
-      if (error) { toast(friendlyError(error, 'Unable to edit message.'), 'error'); updateSend(); return; }
-      upsert(data); state.editingMessage = null; inputEl.value = ''; autoresize(); renderContext();
-      inputEl.focus({ preventScroll: true });
-      return;
-    }
-    inputEl.value = ''; autoresize(); updateSend(); Typing.stop();
-    sendText(text);
-    inputEl.focus({ preventScroll: true });
-  }
-
-  /* ---------- reactions & message actions ---------- */
-  async function toggleReaction(id, emoji) {
-    const m = state.messages.get(id);
-    if (!m || m.deleted_for_everyone_at || isExpired(m.expires_at)) return;
-    const uid = me();
+  async function toggleReaction(m, emoji) {
+    if (!state.user || isDeleted(m)) return;
+    const uid = state.user.id;
     const prev = { ...(m.reactions || {}) };
     const next = { ...prev };
     if (next[uid] === emoji) delete next[uid];
     else next[uid] = emoji;
     m.reactions = next;
-    refreshEl(m);
-    const { data, error } = await sb.rpc('toggle_message_reaction', { p_message_id: id, p_emoji: emoji });
-    if (error) {
-      m.reactions = prev;
-      refreshEl(m);
-      toast(friendlyError(error, 'Unable to react.'), 'error');
-    } else if (data) {
-      m.reactions = data;
-      refreshEl(m);
-    }
-  }
-  function openActions(id) {
-    if (UI.isOpen()) return;
-    const m = state.messages.get(id);
-    if (!m || m.deleted_for_everyone_at || isExpired(m.expires_at)) return;
-    const mine = m.sender_id === me();
-    const myEmoji = m.reactions && m.reactions[me()];
-    let sheetHandle;
-    const emojiBar = h('div', { class: 'emoji-bar', role: 'group', 'aria-label': 'React' });
-    for (const em of REACTION_EMOJIS) {
-      const btn = h('button', { class: `emoji-btn${myEmoji === em ? ' active' : ''}`, type: 'button', 'aria-label': `React ${em}` }, em);
-      btn.addEventListener('click', () => {
-        if (sheetHandle) sheetHandle.close();
-        toggleReaction(m.id, em);
-      });
-      emojiBar.append(btn);
-    }
-    const items = [{ label: 'Reply', onSelect: () => startReply(m) }];
-    if (mine && m.kind === 'text') items.push({ label: 'Edit', onSelect: () => { state.replyingTo = null; state.editingMessage = m; inputEl.value = m.body || ''; autoresize(); renderContext(); inputEl.focus(); } });
-    if (mine) items.push({ label: 'Delete for everyone', danger: true, onSelect: () => deleteForEveryone(m) });
-    sheetHandle = UI.actionSheet({ headerNode: emojiBar, items });
-  }
-  async function deleteForEveryone(m) {
-    const ok = await UI.confirm({ title: 'Delete for everyone?', text: 'Both of you will see “This message was deleted” instead.', confirmLabel: 'Delete', danger: true });
-    if (!ok) return;
-    const { data, error } = await sb.rpc('delete_message_for_everyone', { p_message_id: m.id });
-    if (error) { toast(friendlyError(error, 'Unable to delete message.'), 'error'); return; }
-    upsert({ ...data, attachments: [] });
-  }
-  async function clearChat() {
-    const ok = await UI.confirm({ title: 'Clear chat?', text: `Messages will be removed from your view only. ${partnerName()} will still see them.`, confirmLabel: 'Clear', danger: true });
-    if (!ok) return;
-    const { error } = await sb.rpc('clear_chat', { p_conversation_id: state.conversation.id });
-    if (error) { toast(friendlyError(error, 'Unable to clear chat.'), 'error'); return; }
-    cancelContext(); replyCache.clear(); await loadInitial(); refreshUnread(); toast('Chat cleared');
-  }
-  function openProfileSettings() {
-    let handle;
-    const build = () => {
-      const avEl = h('div', { class: 'avatar lg' });
-      paintAvatar(avEl, state.myProfile, 'U');
-      const changeBtn = h('button', { class: 'btn btn-primary', type: 'button' }, 'Change Profile Photo');
-      changeBtn.addEventListener('click', () => {
-        const inp = $('#inputAvatar');
-        inp.onchange = async e => {
-          const f = e.target.files && e.target.files[0];
-          inp.value = '';
-          if (!f) return;
-          changeBtn.disabled = true; changeBtn.textContent = 'Uploading…';
-          try {
-            await Conversation.updateMyAvatar(f);
-            toast('Profile photo updated', 'success');
-            if (handle) handle.panel.replaceChildren(build());
-          } catch (err) {
-            toast(friendlyError(err, 'Unable to update photo.'), 'error');
-            changeBtn.disabled = false; changeBtn.textContent = 'Change Profile Photo';
-          }
-        };
-        allowFilePicker(inp);
-      });
-
-      const toggleBtn = h('button', {
-        class: `toggle${state.autoLockEnabled ? ' on' : ''}`,
-        type: 'button',
-        role: 'switch',
-        'aria-checked': String(state.autoLockEnabled),
-        'aria-label': 'Auto-Lock when app is minimized'
-      });
-      toggleBtn.addEventListener('click', () => {
-        state.autoLockEnabled = !state.autoLockEnabled;
-        localStorage.setItem('calc_auto_lock', state.autoLockEnabled ? '1' : '0');
-        toggleBtn.classList.toggle('on', state.autoLockEnabled);
-        toggleBtn.setAttribute('aria-checked', String(state.autoLockEnabled));
-      });
-
-      const closeBtn = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Done');
-      closeBtn.addEventListener('click', () => handle && handle.close());
-
-      return h('div', {},
-        h('div', { class: 'sheet-title', text: 'Profile & Privacy Settings' }),
-        h('div', { class: 'profile-box' },
-          avEl,
-          h('div', { style: 'font-weight:650;font-size:1.05rem', text: (state.myProfile && state.myProfile.display_name) || 'My Profile' }),
-          changeBtn
-        ),
-        h('div', { class: 'setting-row' },
-          h('div', { class: 'setting-row-text' },
-            h('span', { class: 'setting-row-title', text: 'Auto-Lock on Minimize' }),
-            h('span', { class: 'setting-row-sub', text: 'Switch back to Calculator when leaving app' })
-          ),
-          toggleBtn
-        ),
-        h('div', { class: 'confirm-actions' }, closeBtn)
-      );
-    };
-    handle = UI.open(build(), { label: 'Profile & Privacy Settings' });
-  }
-  function openMenu() {
-    if (!state.conversation) return;
-    UI.actionSheet({ items: [
-      { label: 'Profile & Settings', onSelect: () => openProfileSettings() },
-      { label: 'Notifications', onSelect: () => Push.showSettings() },
-      { label: 'Panic Lock Now', onSelect: () => Nav.goHome({ decoy: true }) },
-      { label: 'Clear chat', danger: true, onSelect: () => clearChat() }
-    ] });
-  }
-  function openAttachMenu() {
-    UI.actionSheet({ title: 'Send', items: [
-      { label: 'Camera', icon: ICON.camera, onSelect: () => allowFilePicker($('#inputCamera')) },
-      { label: 'Gallery', icon: ICON.gallery, onSelect: () => allowFilePicker($('#inputGallery')) },
-      { label: 'Files / Documents', icon: ICON.file, onSelect: () => allowFilePicker($('#inputFile')) }
-    ] });
-  }
-  async function openFile(m) {
-    const a = m.attachments && m.attachments[0]; if (!a) return;
+    renderMessages();
     try {
-      const { data, error } = await sb.storage.from(APP.bucket).createSignedUrl(a.storage_path, 60, { download: a.original_name });
+      const { data, error } = await sb.rpc('toggle_message_reaction', { p_message_id: m.id, p_emoji: emoji });
       if (error) throw error;
-      const link = h('a', { href: data.signedUrl, rel: 'noopener', download: a.original_name });
-      document.body.append(link); link.click(); link.remove();
-    } catch (e) { toast(friendlyError(e, 'This file is no longer available.'), 'error'); }
+      if (data && typeof data === 'object') { m.reactions = data; renderMessages(); }
+    } catch (e) {
+      m.reactions = prev; renderMessages();
+      toast(friendlyError(e, 'Unable to update reaction.'), 'error');
+    }
   }
+
+  function startReply(m) {
+    state.editingMessage = null; state.replyingTo = m;
+    renderContext(); updateSend(); inputEl().focus({ preventScroll: true });
+  }
+
+  function openMessageActions(m) {
+    if (isDeleted(m)) return;
+    const myRx = state.user && m.reactions ? m.reactions[state.user.id] : null;
+    let handle;
+    const emojiBar = h('div', { class: 'emoji-bar', role: 'group', 'aria-label': 'Quick reactions' },
+      ...REACTION_EMOJIS.map(em => {
+        const b = h('button', { class: `emoji-btn${myRx === em ? ' active' : ''}`, type: 'button', 'aria-label': `React ${em}` }, em);
+        b.addEventListener('click', () => { handle && handle.close(); toggleReaction(m, em); });
+        return b;
+      })
+    );
+    const items = [{
+      label: 'Reply', icon: ICON.reply,
+      onSelect: () => startReply(m)
+    }];
+    if (m.kind === 'text' && m.body) {
+      items.push({
+        label: 'Copy', icon: ICON.copy,
+        onSelect: () => copyToClipboard(m.body)
+      });
+    }
+    if (canEdit(m)) items.push({
+      label: 'Edit',
+      onSelect: () => { state.replyingTo = null; state.editingMessage = m; inputEl().value = m.body || ''; sizeInput(); renderContext(); updateSend(); inputEl().focus({ preventScroll: true }); }
+    });
+    if (canDelete(m)) items.push({
+      label: 'Delete for everyone', danger: true,
+      onSelect: async () => {
+        if (!await UI.confirm({ title: 'Delete this message?', text: 'This will remove it for both of you.', confirmLabel: 'Delete', danger: true })) return;
+        try {
+          const { data, error } = await sb.rpc('delete_message_for_everyone', { p_message_id: m.id });
+          if (error) throw error;
+          if (data) onRemoteUpdate(data);
+        } catch (e) { toast(friendlyError(e, 'Unable to delete this message.'), 'error'); }
+      }
+    });
+    handle = UI.actionSheet({ headerNode: emojiBar, items });
+  }
+
   function jumpTo(id) {
-    const el = els.get(id);
-    if (!el) { toast('That message isn’t loaded or is no longer available.'); return; }
-    el.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    const el = listEl().querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (!el) { toast('That message isn’t loaded yet.'); return; }
+    el.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }
 
-  /* ---------- lifecycle ---------- */
-  async function enter() {
-    active = true; renderHeader();
-    if (state.auth.status !== 'signed_in') return;
-    try { await Conversation.load(); }
-    catch (e) { setStatus(stateBlock({ title: 'Unable to open chat', text: friendlyError(e, 'Please try again.'), actions: [h('button', { class: 'btn btn-quiet', type: 'button', 'data-action': 'retry-chat' }, 'Retry')] })); return; }
-    if (state.currentScreen !== 'chat') return;
-    renderHeader(); renderNotice();
-    if (!state.messagesLoaded) await loadInitial();
-    else { normalizeSeparators(); sweepExpired(); requestAnimationFrame(() => { if (stick) scrollToBottom(); }); reconcile(); }
-    maybeMarkSeen(); refreshUnread();
+  function onRemoteInsert(row) {
+    if (!row || !state.conversation || row.conversation_id !== state.conversation.id) return;
+    if (isExpired(row.expires_at)) return;
+    const mine = isMine(row), wasBottom = atBottom();
+    merge([row], null);
+    const sys = row.kind === 'text' ? parseSystemBody(row.body) : null;
+    if (sys && sys.type === 'nickname') Conversation.refreshProfiles();
+    if (sys && sys.type === 'theme') Conversation.refreshTheme();
+    if (row.kind !== 'text') attachmentsFor([row.id]).then(a => { if (a.length) { merge([row], a); renderMessages({ toEnd: mine || (stick && wasBottom) }); } }).catch(() => {});
+    if (state.messagesLoaded) {
+      if (mine || (stick && wasBottom)) renderMessages({ toEnd: true });
+      else { renderMessages(); unseen += 1; renderNewPill(); }
+    }
+    if (!mine) {
+      if (state.currentScreen === 'chat' && document.visibilityState === 'visible') markDeliveredAndSeen();
+      else {
+        sb.rpc('mark_messages_delivered', { p_conversation_id: state.conversation.id }).catch(() => {});
+        refreshUnread();
+      }
+    }
   }
-  function leave() { active = false; Typing.stop(); }
-  function onVisible() { if (!state.messagesLoaded) return; sweepExpired(); normalizeSeparators(); reconcile(); maybeMarkSeen(); }
-  function onHidden() { Typing.stop(); }
-  function reset() {
-    active = false; flushDelivered.cancel(); flushSeen.cancel(); clearTimeout(expiryTimer);
-    for (const p of state.pending.values()) Attach.revoke(p.items);
-    state.pending.clear(); pendEls.clear(); replyCache.clear();
-    if (listEl) resetList();
-    state.messagesLoaded = false; state.hasMoreOlder = true;
-    deliveredTarget = deliveredSent = seenTarget = seenSent = 0;
-    state.replyingTo = null; state.editingMessage = null;
-    if (inputEl) { inputEl.value = ''; renderContext(); }
-    setStatus(null);
+  function onRemoteUpdate(row) {
+    if (!row || !state.conversation || row.conversation_id !== state.conversation.id) return;
+    if (isExpired(row.expires_at)) { state.messages.delete(row.id); renderMessages(); return; }
+    const had = state.messages.has(row.id);
+    merge([row], null);
+    if (had && state.messagesLoaded) renderMessages({ toEnd: stick && atBottom() });
   }
-  function retry() { if (!state.conversation) enter(); else loadInitial(); }
+  function onRemoteDelete(oldRow) {
+    if (!oldRow || !oldRow.id || !state.messages.has(oldRow.id)) return;
+    state.messages.delete(oldRow.id);
+    if (state.messagesLoaded) renderMessages();
+  }
+  function onAttachmentChange(p) {
+    const row = p.new || p.old; if (!row || !row.message_id) return;
+    if (!state.messages.has(row.message_id)) return;
+    attachmentsFor([row.message_id]).then(a => { const m = state.messages.get(row.message_id); if (m) { m.attachments = a; renderMessages({ toEnd: stick && atBottom() }); } }).catch(() => {});
+  }
+
+  async function markDeliveredAndSeen() {
+    if (!sb || !state.conversation || state.currentScreen !== 'chat' || document.visibilityState !== 'visible') return;
+    try {
+      await sb.rpc('mark_messages_delivered', { p_conversation_id: state.conversation.id });
+      await sb.rpc('mark_messages_seen', { p_conversation_id: state.conversation.id });
+      state.unreadCount = 0; Panel.renderBadge();
+    } catch (e) { console.error(e); }
+  }
+  async function backfillDelivered() {
+    if (!sb || !state.conversation) return;
+    try { await sb.rpc('mark_messages_delivered', { p_conversation_id: state.conversation.id }); refreshUnread(); } catch {}
+  }
+  async function refreshUnread() {
+    if (!sb || !state.conversation || !state.user) return;
+    const { count, error } = await sb.from('messages').select('id', { count: 'exact', head: true })
+      .eq('conversation_id', state.conversation.id).neq('sender_id', state.user.id).is('seen_at', null).is('deleted_for_everyone_at', null);
+    if (!error) { state.unreadCount = count || 0; Panel.renderBadge(); }
+  }
+
+  function startExpiry() {
+    clearInterval(expiryTimer);
+    expiryTimer = setInterval(() => {
+      let changed = false;
+      for (const [id, m] of state.messages) if (isExpired(m.expires_at)) { state.messages.delete(id); changed = true; }
+      if (changed) renderMessages();
+    }, 10000);
+  }
+
+  async function handleSubmit() {
+    if (state.editingMessage) return submitEdit();
+    if (state.selected.items.length) return sendSelected();
+    const raw = inputEl().value;
+    if (!raw.trim()) return;
+    if (raw.length > APP.maxBodyLength) { toast(`Message is too long (max ${APP.maxBodyLength.toLocaleString()} characters).`, 'error'); return; }
+    const reply = state.replyingTo ? state.replyingTo.id : null;
+    inputEl().value = ''; sizeInput(); cancelContext();
+    clearTimeout(stopTypingTimer); Realtime.sendTyping(false);
+    await enqueue({ kind: 'text', body: raw, replyTo: reply });
+  }
+  async function submitEdit() {
+    const target = state.editingMessage, text = inputEl().value;
+    if (!text.trim()) return;
+    if (text.length > APP.maxBodyLength) { toast(`Message is too long (max ${APP.maxBodyLength.toLocaleString()} characters).`, 'error'); return; }
+    if (text.trim() === (target.body || '').trim()) { cancelContext(); return; }
+    $('#sendBtn').disabled = true;
+    try {
+      const { data, error } = await sb.rpc('edit_text_message', { p_message_id: target.id, p_new_body: text });
+      if (error) throw error;
+      if (data) onRemoteUpdate(data);
+      cancelContext();
+    } catch (e) { toast(friendlyError(e, 'Unable to edit this message.'), 'error'); updateSend(); }
+  }
+
+  async function enqueue(spec) {
+    const clientId = uuid();
+    const entry = { clientId, ...spec, status: 'sending', progress: 10 };
+    state.pending.set(clientId, entry);
+    renderMessages({ toEnd: true });
+    await transmit(entry);
+  }
+  async function transmit(entry) {
+    entry.status = 'sending'; entry.progress = 10;
+    renderMessages();
+    try {
+      await Conversation.load();
+      let payload = [];
+      if (entry.kind !== 'text') {
+        const items = entry.items, total = items.length;
+        for (let i = 0; i < total; i++) {
+          const it = items[i];
+          if (!it.uploaded) {
+            const blob = it.sticker ? await stickerBlob(it.sticker) : it.file;
+            const mime = it.sticker ? 'image/png' : Attachments.inferMime(it.file);
+            it.uploaded = await Attachments.upload(blob, {
+              name: it.sticker ? `${it.sticker.id}.png` : it.file.name,
+              mime, kind: entry.kind,
+              onProgress: pct => { entry.progress = Math.round(((i + pct / 100) / total) * 85); renderMessages(); }
+            });
+          }
+          payload.push(it.uploaded);
+        }
+      }
+      entry.progress = 92; renderMessages();
+      const { data, error } = await sb.rpc('send_chat_message', {
+        p_conversation_id: state.conversation.id,
+        p_kind: entry.kind,
+        p_body: entry.kind === 'text' ? entry.body : null,
+        p_reply_to_message_id: entry.replyTo || null,
+        p_client_message_id: entry.clientId,
+        p_attachments: payload
+      });
+      if (error) throw error;
+      state.pending.delete(entry.clientId);
+      const atts = entry.kind !== 'text' ? await attachmentsFor([data.id]) : [];
+      merge([data], atts);
+      renderMessages({ toEnd: true });
+    } catch (e) {
+      entry.status = 'failed';
+      renderMessages();
+      toast(friendlyError(e, 'Message could not be sent.'), 'error');
+    }
+  }
+  function retryPending(clientId) { const e = state.pending.get(clientId); if (e) transmit(e); }
+
+  function openAttachMenu() {
+    UI.actionSheet({ title: 'Add to message', items: [
+      { label: 'Take photo', icon: ICON.camera, onSelect: () => allowFilePicker($('#inputCamera')) },
+      { label: 'Choose photos', icon: ICON.gallery, onSelect: () => allowFilePicker($('#inputGallery')) },
+      { label: 'Choose file', icon: ICON.file, onSelect: () => allowFilePicker($('#inputFile')) }
+    ]});
+  }
+  function onFilesPicked(fileList, forcedKind = null) {
+    const raw = Array.from(fileList || []); if (!raw.length) return;
+    let skippedSize = 0, skippedKind = 0;
+    const ok = [];
+    for (const f of raw) {
+      if (f.size > APP.maxAttachmentBytes) { skippedSize++; continue; }
+      const k = forcedKind || Attachments.classify(f);
+      if (forcedKind === 'photo' && Attachments.classify(f) !== 'photo') { skippedKind++; continue; }
+      ok.push(f);
+    }
+    if (skippedSize) toast(`${skippedSize} file${skippedSize > 1 ? 's' : ''} skipped (max 25 MB).`, 'error');
+    if (skippedKind) toast(`${skippedKind} non-photo file${skippedKind > 1 ? 's' : ''} skipped.`, 'error');
+    if (!ok.length) return;
+    const kind = forcedKind || Attachments.classify(ok[0]);
+    const same = kind === 'photo' ? ok.filter(f => Attachments.classify(f) === 'photo') : [ok[0]];
+    if (kind === 'file' && ok.length > 1) toast('Files are sent one at a time — showing the first.');
+    let capped = false;
+    const list = same.slice(0, APP.maxItems);
+    if (same.length > APP.maxItems) capped = true;
+    state.selected = { kind, items: list.map(file => ({ file })) };
+    openPreview(capped);
+  }
+  function openPreview(capped = false) {
+    const urls = [];
+    let handle;
+    const grid = h('div', { class: 'preview-grid' });
+    const note = h('p', { class: 'preview-note', text: capped ? `Only the first ${APP.maxItems} photos were selected.` : '' });
+    note.hidden = !capped;
+    const sendBtn = h('button', { class: 'btn btn-primary', type: 'button' }, '');
+    function repaint() {
+      urls.forEach(u => URL.revokeObjectURL(u)); urls.length = 0;
+      const { kind, items } = state.selected;
+      if (!items.length) { handle.close(); return; }
+      sendBtn.textContent = kind === 'photo' ? `Send ${items.length} photo${items.length > 1 ? 's' : ''}` : 'Send file';
+      grid.replaceChildren(...items.map((it, i) => {
+        const cell = h('div', { class: 'preview-cell' });
+        if (kind === 'photo') { const u = URL.createObjectURL(it.file); urls.push(u); cell.append(h('img', { src: u, alt: '' })); }
+        else cell.append(h('span', { class: 'preview-noimg', text: `${it.file.name}\n${formatBytes(it.file.size)}` }));
+        const rm = h('button', { class: 'preview-remove', type: 'button', 'aria-label': 'Remove' }, svgEl(ICON.close));
+        rm.addEventListener('click', () => { items.splice(i, 1); note.hidden = true; repaint(); });
+        cell.append(rm); return cell;
+      }));
+    }
+    sendBtn.addEventListener('click', () => { handle.close(); sendSelected(); });
+    const cancel = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Cancel');
+    cancel.addEventListener('click', () => { state.selected = { kind: null, items: [] }; handle.close(); });
+    handle = UI.open(h('div', {}, h('div', { class: 'sheet-title', text: 'Ready to send' }), grid, note, h('div', { class: 'confirm-actions' }, cancel, sendBtn)),
+      { label: 'Attachment preview', onClose: () => { urls.forEach(u => URL.revokeObjectURL(u)); state.selected = { kind: null, items: [] }; } });
+    repaint();
+  }
+  async function sendSelected() {
+    const { kind, items } = state.selected;
+    state.selected = { kind: null, items: [] };
+    if (!items.length) return;
+    const reply = state.replyingTo ? state.replyingTo.id : null;
+    cancelContext();
+    await enqueue({ kind, items, replyTo: reply });
+  }
+
+  function openStickerPicker() {
+    let chosen = [], handle;
+    const strip = h('div', { class: 'sticker-strip' });
+    const sendBtn = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Send');
+    const buttons = STICKERS.map(s => {
+      const b = h('button', { class: 'sticker-choice', type: 'button', 'aria-label': s.label }, stickerNode(s));
+      b.addEventListener('click', () => {
+        if (chosen.length >= APP.maxItems) { toast(`Up to ${APP.maxItems} stickers at once.`); return; }
+        chosen.push(s); paint();
+      });
+      return { s, b };
+    });
+    function paint() {
+      sendBtn.disabled = !chosen.length;
+      sendBtn.textContent = chosen.length ? `Send (${chosen.length})` : 'Send';
+      for (const { s, b } of buttons) b.classList.toggle('on', chosen.includes(s));
+      if (!chosen.length) strip.replaceChildren('Tap stickers above to add');
+      else strip.replaceChildren(...chosen.map((s, i) => {
+        const w = h('button', { type: 'button', 'aria-label': `Remove ${s.label}` }, stickerNode(s));
+        w.addEventListener('click', () => { chosen.splice(i, 1); paint(); });
+        return w;
+      }));
+    }
+    const clear = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Clear'); clear.addEventListener('click', () => { chosen = []; paint(); });
+    sendBtn.addEventListener('click', async () => {
+      const items = chosen.map(sticker => ({ sticker })); handle.close();
+      const reply = state.replyingTo ? state.replyingTo.id : null; cancelContext();
+      await enqueue({ kind: 'sticker', items, replyTo: reply });
+    });
+    handle = UI.open(h('div', {}, h('div', { class: 'sheet-title', text: 'Stickers' }),
+      h('div', { class: 'sticker-grid' }, ...buttons.map(x => x.b)), strip,
+      h('div', { class: 'confirm-actions' }, clear, sendBtn)), { label: 'Stickers' });
+    paint();
+  }
+
+  function openMenu() {
+    let handle;
+    const myAv = h('div', { class: 'avatar lg' });
+    paintAvatar(myAv, state.myProfile, (state.user && state.user.email) || 'Y');
+    const dpBtn = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Change my photo');
+    dpBtn.addEventListener('click', () => { handle && handle.close(); allowFilePicker($('#inputAvatar')); });
+
+    const dpSection = h('div', { class: 'settings-section' },
+      h('span', { class: 'settings-label', text: 'Your Profile Picture' }),
+      h('div', { class: 'profile-row' }, myAv,
+        h('div', { style: 'display:flex;flex-direction:column;gap:6px;flex:1' },
+          h('div', { style: 'font-weight:600;font-size:.95rem', text: (state.myProfile && state.myProfile.display_name) || 'Your Profile' }),
+          dpBtn
+        )
+      )
+    );
+
+    // Nickname Section
+    const nickInput = h('input', { class: 'nick-input', type: 'text', maxlength: '40', placeholder: 'Enter nickname…', value: (state.partner && state.partner.display_name) || '' });
+    const nickSave = h('button', { class: 'btn btn-primary', type: 'button', style: 'height:42px;padding:0 14px' }, 'Save');
+    nickSave.addEventListener('click', async () => {
+      const val = nickInput.value.trim();
+      if (!val) { toast('Enter a nickname first.', 'error'); return; }
+      nickSave.disabled = true;
+      try {
+        await Conversation.setPartnerNickname(val);
+        toast('Nickname updated', 'success');
+      } catch (e) {
+        toast(friendlyError(e, 'Unable to update nickname.'), 'error');
+      } finally {
+        nickSave.disabled = false;
+      }
+    });
+    const nickSection = h('div', { class: 'settings-section' },
+      h('span', { class: 'settings-label', text: 'Partner Nickname (Notifies Both)' }),
+      h('div', { class: 'nick-row' }, nickInput, nickSave)
+    );
+
+    // Chat Theme & Bubble Colour Section
+    const curTheme = (state.conversation && state.conversation.theme) || {};
+    const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+    const bgPicker = h('input', { type: 'color', value: curTheme.bg || (isDark ? '#0c0c0f' : '#f4f4f6') });
+    const bubblePicker = h('input', { type: 'color', value: curTheme.bubble || (isDark ? '#22335c' : '#dbe7ff') });
+
+    const swatchRow = h('div', { class: 'theme-swatches' },
+      ...THEME_PRESETS.map(pr => {
+        const dot = h('span', { class: 'swatch-dot', style: `background:${pr.bubble || '#2563eb'}` });
+        const b = h('button', { class: 'swatch-btn', type: 'button' }, dot, pr.name);
+        b.addEventListener('click', () => {
+          bgPicker.value = pr.bg || (isDark ? '#0c0c0f' : '#f4f4f6');
+          bubblePicker.value = pr.bubble || (isDark ? '#22335c' : '#dbe7ff');
+          applyChatTheme({ bg: pr.bg, bubble: pr.bubble });
+          bgPicker.dataset.reset = pr.bg ? '' : '1';
+          bubblePicker.dataset.reset = pr.bubble ? '' : '1';
+        });
+        return b;
+      })
+    );
+
+    bgPicker.addEventListener('input', () => {
+      bgPicker.dataset.reset = '';
+      applyChatTheme({
+        bg: bgPicker.value,
+        bubble: bubblePicker.dataset.reset === '1' ? '' : bubblePicker.value
+      });
+    });
+    bubblePicker.addEventListener('input', () => {
+      bubblePicker.dataset.reset = '';
+      applyChatTheme({
+        bg: bgPicker.dataset.reset === '1' ? '' : bgPicker.value,
+        bubble: bubblePicker.value
+      });
+    });
+
+    const themeSave = h('button', { class: 'btn btn-primary', type: 'button', style: 'height:40px;width:100%' }, 'Apply Theme for Both');
+    themeSave.addEventListener('click', async () => {
+      themeSave.disabled = true;
+      try {
+        const payload = {
+          bg: bgPicker.dataset.reset === '1' ? '' : bgPicker.value,
+          bubble: bubblePicker.dataset.reset === '1' ? '' : bubblePicker.value
+        };
+        await Conversation.saveTheme(payload);
+        toast('Chat theme updated', 'success');
+        handle && handle.close();
+      } catch (e) {
+        toast(friendlyError(e, 'Unable to save theme.'), 'error');
+      } finally {
+        themeSave.disabled = false;
+      }
+    });
+
+    const themeSection = h('div', { class: 'settings-section' },
+      h('span', { class: 'settings-label', text: 'Chat Theme & Message Box Colour' }),
+      swatchRow,
+      h('div', { class: 'color-pickers' },
+        h('label', { class: 'color-card' }, 'Chat Theme', bgPicker),
+        h('label', { class: 'color-card' }, 'Message Box', bubblePicker)
+      ),
+      themeSave
+    );
+
+    // Auto-lock toggle
+    const lockToggle = h('span', { class: `toggle${state.autoLockEnabled ? ' on' : ''}`, 'aria-hidden': 'true' });
+    const lockRow = h('button', { class: 'setting-row', type: 'button', style: 'margin-bottom:8px' },
+      h('span', { class: 'setting-row-text' },
+        h('span', { class: 'setting-row-title', text: 'Auto-lock on leave' }),
+        h('span', { class: 'setting-row-sub', text: 'Hide back to calculator when switching apps' })
+      ), lockToggle);
+    lockRow.addEventListener('click', () => {
+      state.autoLockEnabled = !state.autoLockEnabled;
+      localStorage.setItem('calc_auto_lock', state.autoLockEnabled ? '1' : '0');
+      lockToggle.classList.toggle('on', state.autoLockEnabled);
+      toast(state.autoLockEnabled ? 'Auto-lock enabled' : 'Auto-lock disabled');
+    });
+
+    const items = [];
+    if (Push.supported) items.push({ label: Push.isEnabled() ? 'Notifications enabled' : 'Enable notifications', onSelect: () => Push.enableFromUser() });
+    items.push({ label: 'Lock to calculator now', onSelect: () => Nav.goHome({ decoy: true }) });
+    items.push({ label: 'Sign out', danger: true, onSelect: async () => {
+      if (!await UI.confirm({ title: 'Sign out?', text: 'You will need your email and password to open chat and notes again.', confirmLabel: 'Sign out', danger: true })) return;
+      await sb.auth.signOut();
+    }});
+    handle = UI.actionSheet({ title: 'Chat settings', headerNode: h('div', {}, dpSection, nickSection, themeSection, lockRow), items });
+  }
 
   function mount() {
-    listEl = $('#msgList'); scrollEl = $('#msgScroll'); inputEl = $('#chatInput'); sendBtn = $('#sendBtn');
-    io = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        const seq = Number(e.target.dataset.seq);
-        const seen = e.isIntersecting && (e.intersectionRatio >= 0.6 || (e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * 0.5));
-        if (seen) visibleUnseen.add(seq); else visibleUnseen.delete(seq);
-      }
-      maybeMarkSeen();
-    }, { root: scrollEl, threshold: [0, 0.3, 0.6, 1] });
-    scrollEl.addEventListener('scroll', () => { stick = isNearBottom(); if (stick) $('#newPill').hidden = true; if (scrollEl.scrollTop < 240) loadOlder(); }, { passive: true });
-    sendBtn.addEventListener('pointerdown', e => { if (!sendBtn.disabled) e.preventDefault(); });
-    sendBtn.addEventListener('mousedown', e => { if (!sendBtn.disabled) e.preventDefault(); });
-    $('#chatComposer').addEventListener('submit', e => { e.preventDefault(); submit(); });
-    inputEl.addEventListener('input', () => { autoresize(); updateSend(); if (!state.editingMessage) Typing.input(); });
-    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !coarsePointer.matches) { e.preventDefault(); submit(); } });
-
-    /* Touch Swipe-to-Reply + Long-Press Reactions/Menu */
-    let g = null;
-    const clearGesture = (snapBack = true) => {
-      if (!g) return;
-      clearTimeout(g.timer);
-      if (snapBack && g.bubble) {
-        g.bubble.style.transition = 'transform .18s var(--ease)';
-        g.bubble.style.transform = '';
-      }
-      if (g.badge) {
-        g.badge.style.opacity = '0';
-        g.badge.style.transform = 'scale(.6)';
-      }
-      g = null;
-    };
-
-    listEl.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse') return;
-      if (e.target.closest('a.chat-link, button')) return;
-      const msgEl = e.target.closest('.msg[data-id]');
-      if (!msgEl || msgEl.classList.contains('kind-deleted')) return;
-      const id = msgEl.dataset.id;
-      const bubble = msgEl.querySelector('.bubble');
-      const badge = msgEl.querySelector('.swipe-reply-badge');
-      g = {
-        id, msgEl, bubble, badge,
-        x: e.clientX, y: e.clientY, dx: 0,
-        mode: null, fired: false,
-        timer: setTimeout(() => {
-          if (g && !g.mode) {
-            g.fired = true;
-            if (navigator.vibrate) navigator.vibrate(12);
-            openActions(id);
-          }
-        }, 460)
-      };
+    const s = scrollEl();
+    s.addEventListener('scroll', () => {
+      stick = atBottom();
+      if (stick && unseen > 0) { unseen = 0; renderNewPill(); }
+      if (s.scrollTop < 120) loadOlder();
+    }, { passive: true });
+    $('#chatComposer').addEventListener('submit', e => { e.preventDefault(); handleSubmit(); });
+    const i = inputEl();
+    i.addEventListener('input', () => {
+      sizeInput(); updateSend();
+      if (state.editingMessage) return;
+      const now = Date.now();
+      if (i.value.trim() && now - lastTypingAt > 2500) { lastTypingAt = now; Realtime.sendTyping(true); }
+      clearTimeout(stopTypingTimer);
+      stopTypingTimer = setTimeout(() => Realtime.sendTyping(false), 3000);
     });
-
-    listEl.addEventListener('pointermove', e => {
-      if (!g || g.fired) return;
-      const dx = e.clientX - g.x;
-      const dy = e.clientY - g.y;
-      if (!g.mode) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-          clearGesture(false);
-          return;
-        }
-        if (dx > 10 && Math.abs(dx) > Math.abs(dy)) {
-          clearTimeout(g.timer);
-          g.mode = 'swipe';
-          if (g.bubble) g.bubble.style.transition = 'none';
-        }
-      }
-      if (g && g.mode === 'swipe') {
-        const clamped = Math.max(0, Math.min(dx, 76));
-        g.dx = clamped;
-        if (g.bubble) g.bubble.style.transform = `translateX(${clamped}px)`;
-        if (g.badge) {
-          const p = Math.min(1, clamped / 54);
-          g.badge.style.opacity = String(p);
-          g.badge.style.transform = `scale(${0.6 + 0.45 * p})`;
-        }
-      }
+    i.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !coarsePointer.matches) { e.preventDefault(); handleSubmit(); }
     });
-
-    const endGesture = () => {
-      if (!g) return;
-      const wasSwipe = g.mode === 'swipe';
-      const triggeredReply = wasSwipe && g.dx >= 54;
-      const targetId = g.id;
-      clearGesture(true);
-      if (triggeredReply) {
-        if (navigator.vibrate) navigator.vibrate(12);
-        const m = state.messages.get(targetId);
-        if (m) startReply(m);
+    $('#inputCamera').addEventListener('change', e => { onFilesPicked(e.target.files, 'photo'); e.target.value = ''; });
+    $('#inputGallery').addEventListener('change', e => { onFilesPicked(e.target.files, 'photo'); e.target.value = ''; });
+    $('#inputFile').addEventListener('change', e => { onFilesPicked(e.target.files, null); e.target.value = ''; });
+    $('#inputAvatar').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      toast('Updating profile photo…');
+      try {
+        await Conversation.updateMyAvatar(f);
+        toast('Profile photo updated', 'success');
+      } catch (err) {
+        toast(friendlyError(err, 'Unable to update photo.'), 'error');
       }
-    };
-    listEl.addEventListener('pointerup', endGesture);
-    listEl.addEventListener('pointercancel', () => clearGesture(true));
-    listEl.addEventListener('click', e => { if (g && g.fired) { e.preventDefault(); e.stopPropagation(); clearGesture(false); } }, true);
-    listEl.addEventListener('contextmenu', e => {
-      if (e.target.closest('a.chat-link')) return;
-      const m = e.target.closest('.msg[data-id]');
-      if (!m) return;
-      e.preventDefault();
-      openActions(m.dataset.id);
     });
   }
-
   return {
-    mount, enter, leave, reset, retry, onVisible, onHidden, renderHeader, renderNotice, dismissNotice,
-    onRemoteInsert, onRemoteUpdate, onRemoteDelete, onAttachmentChange, reconcile, refreshUnread, backfillDelivered,
-    sendAttachments, retryPending, discardPending, cancelContext, openActions, openMenu, openAttachMenu, jumpTo,
-    toggleReaction, msg: id => state.messages.get(id), openFile, scrollToBottom, keepBottom: () => { if (active && stick) scrollToBottom(); }
+    mount, enter, leave, reset, renderHeader, toBottom, jumpTo,
+    onRemoteInsert, onRemoteUpdate, onRemoteDelete, onAttachmentChange,
+    onRealtimeReady, onReconnect, backfillDelivered, refreshUnread, markDeliveredAndSeen,
+    openAttachMenu, openStickerPicker, openMenu
   };
 })();
 
-/* =====================================================================
-16. ATTACHMENT PICKING
-   ===================================================================== */
-const Picker = (() => {
-  let handle = null, sent = false;
-  function clearSelection() { Attach.revoke(state.selected.items); state.selected = { kind: null, items: [] }; }
-  async function addPhotos(files) {
-    if (!files.length) return;
-    const cur = state.selected.kind === 'photo' ? state.selected.items : (clearSelection(), []);
-    const problems = [], accepted = [];
-    for (const f of files) {
-      const mime = Attach.resolveMime(f);
-      if (!PHOTO_MIME.has(mime)) problems.push(`${f.name || 'File'}: not a supported photo type`);
-      else if (f.size > APP.maxAttachmentBytes) problems.push(`${f.name || 'Photo'}: larger than 25 MB`);
-      else if (!f.size) problems.push(`${f.name || 'Photo'}: file is empty`);
-      else accepted.push({ f, mime });
-    }
-    if (problems.length) toast(problems.slice(0, 3).join('\n'), 'error', 5000);
-    const items = await Promise.all(accepted.map(({ f, mime }) => Attach.makeItem(f, f.name || 'photo', mime)));
-    state.selected = { kind: 'photo', items: cur.concat(items) };
-    if (state.selected.items.length) open(); else clearSelection();
+/* PUSH NOTIFICATIONS */
+const Push = (() => {
+  const DISMISS_KEY = 'push-nudge-dismissed';
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  let enabled = false;
+  function urlBase64ToUint8(b64) {
+    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
   }
-  async function pickFile(f) {
-    if (!f) return;
-    if (f.size > APP.maxAttachmentBytes) { toast('This file is too large (max 25 MB).', 'error'); return; }
-    if (!f.size) { toast('This file is empty.', 'error'); return; }
-    clearSelection();
-    const item = await Attach.makeItem(f, f.name || 'file', Attach.resolveMime(f));
-    if (item.previewUrl) { URL.revokeObjectURL(item.previewUrl); item.previewUrl = null; }
-    state.selected = { kind: 'file', items: [item] };
-    open();
+  function configured() { return VAPID_PUBLIC_KEY.length > 20 && !VAPID_PUBLIC_KEY.includes('YOUR_VAPID_PUBLIC_KEY'); }
+  async function swReg() { return navigator.serviceWorker.ready; }
+  async function upsert(sub) {
+    const j = sub.toJSON();
+    if (!j.endpoint || !j.keys || !j.keys.p256dh || !j.keys.auth) return;
+    const { error } = await sb.from('push_subscriptions').upsert({
+      user_id: state.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+      user_agent: navigator.userAgent.slice(0, 240), last_used_at: new Date().toISOString()
+    }, { onConflict: 'endpoint' });
+    if (error) throw error;
+    enabled = true;
   }
-  function build() {
-    const sel = state.selected, n = sel.items.length, over = sel.kind === 'photo' && n > APP.maxItems;
-    const body = h('div');
-    if (sel.kind === 'photo') {
-      const grid = h('div', { class: 'preview-grid' });
-      sel.items.forEach(it => grid.append(h('div', { class: 'preview-cell' },
-        it.previewUrl ? h('img', { src: it.previewUrl, alt: it.name }) : h('span', { class: 'preview-noimg', text: it.name }),
-        h('button', { class: 'preview-remove', type: 'button', 'aria-label': `Remove ${it.name}`, 'data-remove': it.id }, svgEl(ICON.close)))));
-      body.append(grid);
-      body.addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) removeItem(b.dataset.remove); });
-    } else {
-      const it = sel.items[0];
-      body.append(h('div', { class: 'file-card' }, svgEl(ICON.file), h('span', { class: 'file-info' }, h('span', { class: 'file-name', text: it.name }), h('span', { class: 'file-sub', text: `${formatBytes(it.size)} · ${it.mime}` }))));
-    }
-    const cancel = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Cancel');
-    const send = h('button', { class: 'btn btn-primary', type: 'button', disabled: over || !n }, 'Send');
-    cancel.addEventListener('click', () => handle && handle.close());
-    send.addEventListener('click', () => {
-      if (send.disabled) return; send.disabled = true; sent = true;
-      const { kind, items } = state.selected; state.selected = { kind: null, items: [] };
-      handle.close(); Chat.sendAttachments(kind, items);
-    });
-    const title = sel.kind === 'photo' ? (n === 1 ? 'Send photo' : `Send ${n} photos`) : 'Send file';
-    return h('div', {}, h('div', { class: 'sheet-title', text: title }), body,
-      over ? h('p', { class: 'preview-note', text: `Up to 10 photos per message. Remove ${n - APP.maxItems} to send.` }) : null,
-      h('div', { class: 'confirm-actions' }, cancel, send));
+  async function syncSilently() {
+    if (!supported || !configured() || Notification.permission !== 'granted') return;
+    try { const r = await swReg(); const s = await r.pushManager.getSubscription(); if (s) await upsert(s); }
+    catch (e) { console.warn(e); }
   }
-  function open() {
-    if (handle) { handle.panel.replaceChildren(build()); return; }
-    sent = false;
-    handle = UI.open(build(), { label: 'Preview', onClose: () => { handle = null; if (!sent) clearSelection(); } });
+  async function enableFromUser() {
+    if (!supported) { toast(APP_ERRORS.push_unsupported); return; }
+    if (!configured()) { toast('Notifications aren’t configured for this app yet.'); return; }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { renderNotice(perm === 'denied' ? 'denied' : 'dismissed'); return; }
+      const r = await swReg();
+      let s = await r.pushManager.getSubscription();
+      if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8(VAPID_PUBLIC_KEY) });
+      await upsert(s);
+      $('#chatNotice').hidden = true;
+      toast('Notifications enabled.', 'success');
+    } catch (e) { toast(friendlyError(e, 'Unable to enable notifications.'), 'error'); }
   }
-  function removeItem(id) {
-    const sel = state.selected, it = sel.items.find(x => x.id === id);
-    if (it) Attach.revoke([it]);
-    sel.items = sel.items.filter(x => x.id !== id);
-    if (!sel.items.length) { handle && handle.close(); return; }
-    handle.panel.replaceChildren(build());
+  function renderNotice(kind) {
+    const box = $('#chatNotice');
+    if (kind === 'ask') {
+      const later = h('button', { class: 'btn-chip', type: 'button' }, 'Not now'); later.addEventListener('click', () => { localStorage.setItem(DISMISS_KEY, '1'); box.hidden = true; });
+      const on = h('button', { class: 'btn-chip primary', type: 'button' }, 'Enable'); on.addEventListener('click', enableFromUser);
+      box.replaceChildren(h('div', { class: 'notice' }, h('span', { text: 'Get notified when a new message arrives while this app is closed.' }), h('div', { class: 'notice-actions' }, later, on)));
+      box.hidden = false;
+    } else if (kind === 'denied') {
+      const ok = h('button', { class: 'btn-chip', type: 'button' }, 'Dismiss'); ok.addEventListener('click', () => { localStorage.setItem(DISMISS_KEY, '1'); box.hidden = true; });
+      box.replaceChildren(h('div', { class: 'notice' }, h('span', { text: 'Notifications are blocked in your browser settings. Enable them there if you’d like message alerts.' }), h('div', { class: 'notice-actions' }, ok)));
+      box.hidden = false;
+    } else box.hidden = true;
   }
-  function openStickers() {
-    const chosen = []; let h2 = null;
-    const grid = h('div', { class: 'sticker-grid' });
-    STICKERS.forEach(s => { const b = h('button', { class: 'sticker-choice', type: 'button', 'aria-pressed': 'false', 'aria-label': s.label, 'data-sticker': s.id }); b.append(stickerNode(s)); grid.append(b); });
-    const strip = h('div', { class: 'sticker-strip', 'aria-live': 'polite' });
-    const send = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Send');
-    const cancel = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Cancel');
-    const byId = id => STICKERS.find(s => s.id === id);
-    function paint() {
-      strip.replaceChildren(...(chosen.length ? chosen.map(id => stickerNode(byId(id))) : [h('span', { text: 'Select up to 10 stickers' })]));
-      send.disabled = !chosen.length; send.textContent = chosen.length ? `Send (${chosen.length})` : 'Send';
-      grid.querySelectorAll('.sticker-choice').forEach(b => { const on = chosen.includes(b.dataset.sticker); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    }
-    grid.addEventListener('click', e => {
-      const b = e.target.closest('[data-sticker]'); if (!b) return;
-      const i = chosen.indexOf(b.dataset.sticker);
-      if (i >= 0) chosen.splice(i, 1); else if (chosen.length < APP.maxItems) chosen.push(b.dataset.sticker); else toast('Up to 10 stickers per message.');
-      paint();
-    });
-    cancel.addEventListener('click', () => h2.close());
-    send.addEventListener('click', async () => {
-      if (send.disabled) return; send.disabled = true;
-      const list = chosen.map(byId); h2.close();
-      try {
-        const items = await Promise.all(list.map(async s => { const blob = await stickerBlob(s); return Attach.makeItem(blob, `${s.id}.png`, blob.type || 'image/png'); }));
-        Chat.sendAttachments('sticker', items);
-      } catch (e) { toast(friendlyError(e, 'Unable to prepare stickers.'), 'error'); }
-    });
-    h2 = UI.open(h('div', {}, h('div', { class: 'sheet-title', text: 'Stickers' }), grid, strip, h('div', { class: 'confirm-actions' }, cancel, send)), { label: 'Stickers' });
-    paint();
+  async function maybeNudge() {
+    if (!supported || !configured() || localStorage.getItem(DISMISS_KEY)) return;
+    if (Notification.permission === 'denied') { renderNotice('denied'); return; }
+    if (Notification.permission === 'default') { renderNotice('ask'); return; }
+    const r = await swReg();
+    if (!await r.pushManager.getSubscription()) renderNotice('ask');
   }
-  function mount() {
-    const onPhotos = e => { const files = Array.from(e.target.files || []); e.target.value = ''; addPhotos(files); };
-    $('#inputCamera').addEventListener('change', onPhotos);
-    $('#inputGallery').addEventListener('change', onPhotos);
-    $('#inputFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; pickFile(f); });
-  }
-  return { mount, openStickers };
+  return { supported, isEnabled: () => enabled, syncSilently, enableFromUser, maybeNudge };
 })();
 
-/* =====================================================================
-17. NOTES
-   ===================================================================== */
+/* NOTES */
 const Notes = (() => {
-  let dirty = false, saving = false, opening = false, loading = false, ticker = null;
-  const titleEl = () => $('#noteTitle'), contentEl = () => $('#noteContent');
-  function timerText(n) {
-    if (!n.id) return 'Not saved yet';
-    if (!n.expires_at) return n.first_opened_at ? '' : 'Not opened yet';
-    return `Deletes in ${formatCountdown(Date.parse(n.expires_at) - serverNow())}`;
-  }
+  let dirty = false, saving = false, countdownTimer = null, loadedForUser = null;
   function renderHeader() {
-    const editor = state.currentScreen === 'notes' && state.currentSub === 'editor';
-    $('#notesTitle').textContent = editor ? (state.openNote && state.openNote.id ? 'Note' : 'New note') : 'Notes';
-    $('#noteNewBtn').hidden = editor || state.auth.status !== 'signed_in';
+    const signedIn = state.auth.status === 'signed_in';
+    const editing = signedIn && state.currentScreen === 'notes' && state.currentSub === 'editor';
+    $('#notesTitle').textContent = editing ? 'Note' : 'Notes';
+    $('#noteNewBtn').hidden = !signedIn || editing;
   }
-  function setStatus(c) { const s = $('#notesStatus'); if (!c) { s.hidden = true; s.replaceChildren(); } else { s.hidden = false; s.replaceChildren(c); } }
-  function item(n) {
-    return h('button', { class: 'note-item', type: 'button', 'data-note': n.id },
-      h('span', { class: 'note-title', text: n.title || 'Untitled' }),
-      h('span', { class: 'note-meta' }, h('span', { text: `Updated ${relativeDayTime(n.updated_at)}` }), h('span', { class: 'note-timer', 'data-timer': n.id, text: timerText(n) })));
+  async function enter(sub) {
+    renderHeader();
+    if (state.auth.status !== 'signed_in') return;
+    if (loadedForUser && loadedForUser !== state.user.id) reset();
+    loadedForUser = state.user.id;
+    if (sub === 'editor' && state.openNote) { showEditor(state.openNote); return; }
+    if (sub === 'editor' && !state.openNote) { history.replaceState({ screen: 'notes' }, ''); state.currentSub = null; renderHeader(); }
+    showList();
+    await loadList();
   }
-  function renderList() { $('#notesList').replaceChildren(...state.notes.map(item)); setStatus(state.notes.length ? null : stateBlock({ text: 'No notes yet.' })); }
-  function showList() { $('#notesListView').hidden = false; $('#noteEditor').hidden = true; renderHeader(); }
-  function renderInfo() {
-    const n = state.openNote; if (!n) return;
-    const parts = [];
-    if (n.created_at) parts.push(`Created ${formatDateTime(n.created_at)}`);
-    if (n.updated_at) parts.push(`Updated ${formatDateTime(n.updated_at)}`);
-    const t = n.id && !n.expires_at && !n.first_opened_at ? 'Timer starts the first time it is opened' : timerText(n);
-    if (t) parts.push(t);
-    $('#noteInfo').replaceChildren(...parts.flatMap((p, i) => (i ? [h('br'), p] : [p])));
-  }
-  function showEditor() {
-    const n = state.openNote;
+  function showList() { $('#notesListView').hidden = false; $('#noteEditor').hidden = true; stopCountdown(); }
+  function showEditor(note) {
     $('#notesListView').hidden = true; $('#noteEditor').hidden = false;
-    titleEl().value = n.title || ''; contentEl().value = n.content || '';
-    $('#noteDelete').hidden = !n.id; dirty = false; updateSave(); renderInfo(); renderHeader();
-    if (!n.id) setTimeout(() => contentEl().focus(), 50);
+    $('#noteTitle').value = note.title || '';
+    $('#noteContent').value = note.content || '';
+    dirty = false;
+    paintNoteInfo(note);
+    startCountdown();
   }
-  function updateSave() { $('#noteSave').disabled = saving || !dirty; $('#noteSave').textContent = saving ? 'Saving…' : 'Save'; }
+  function leaveEditor() { stopCountdown(); if (dirty && !saving) save(true); state.openNote = null; }
+  function reset() { state.notes = []; state.openNote = null; dirty = false; loadedForUser = null; stopCountdown(); $('#notesList').replaceChildren(); $('#notesStatus').hidden = true; }
+  function setStatus(opts) { const s = $('#notesStatus'); if (!opts) { s.hidden = true; s.replaceChildren(); return; } s.replaceChildren(stateBlock(opts)); s.hidden = false; }
+
   async function loadList() {
-    if (loading || !sb) return; loading = true;
-    if (!state.notes.length) setStatus(stateBlock({ spinner: true, text: 'Loading notes…' }));
+    if (!state.notes.length) setStatus({ spinner: true });
     try {
       const { data, error } = await sb.from('notes').select(NOTE_COLS).order('updated_at', { ascending: false });
       if (error) throw error;
-      state.notes = (data || []).filter(n => !isExpired(n.expires_at)); renderList();
-    } catch (e) { setStatus(stateBlock({ title: 'Unable to load notes', text: friendlyError(e, 'Please try again.'), actions: [h('button', { class: 'btn btn-quiet', type: 'button', 'data-action': 'retry-notes' }, 'Retry')] })); }
-    finally { loading = false; }
+      state.notes = (data || []).filter(n => !isExpired(n.expires_at));
+      renderList();
+    } catch (e) { setStatus({ title: 'Unable to load notes', text: friendlyError(e), actions: [h('button', { class: 'btn btn-quiet', type: 'button', 'data-action': 'notes-retry' }, 'Retry')] }); }
   }
-  function upsertListEntry(n) {
-    const meta = { id: n.id, title: n.title, created_at: n.created_at, updated_at: n.updated_at, first_opened_at: n.first_opened_at, timer_started_at: n.timer_started_at, expires_at: n.expires_at };
-    state.notes = [meta, ...state.notes.filter(x => x.id !== n.id)].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
-    renderList();
+  function renderList() {
+    const list = state.notes.filter(n => !isExpired(n.expires_at));
+    if (!list.length) { $('#notesList').replaceChildren(); setStatus({ title: 'No notes yet', text: 'Create a note — it stays here until you open it, then deletes 24 hours later.' }); return; }
+    setStatus(null);
+    $('#notesList').replaceChildren(...list.map(n => {
+      const timer = n.expires_at ? `Deletes in ${formatCountdown(Date.parse(n.expires_at) - serverNow())}` : 'Not opened yet';
+      const btn = h('button', { class: 'note-item', type: 'button' },
+        h('span', { class: 'note-title', text: (n.title || '').trim() || 'Untitled note' }),
+        h('span', { class: 'note-meta' }, h('span', { text: `Updated ${relativeDayTime(n.updated_at)}` }), h('span', { class: 'note-timer', text: timer })));
+      btn.addEventListener('click', () => openNote(n.id, btn));
+      return btn;
+    }));
   }
-  async function openNote(id, btn) {
-    if (opening) return; opening = true; if (btn) btn.setAttribute('aria-busy', 'true');
+  async function openNote(id, itemEl) {
+    if (itemEl) itemEl.setAttribute('aria-busy', 'true');
     try {
       const { data, error } = await sb.rpc('open_note', { p_note_id: id });
       if (error) throw error;
-      state.openNote = data; upsertListEntry(data); Nav.go('notes', 'editor');
+      if (!data || isExpired(data.expires_at)) throw codeError('note_gone');
+      upsertMeta(data);
+      state.openNote = data;
+      Nav.go('notes', 'editor');
     } catch (e) {
       toast(friendlyError(e, 'Unable to open this note.'), 'error');
-      if (/not found/i.test(String(e && e.message))) { state.notes = state.notes.filter(n => n.id !== id); renderList(); }
-    } finally { opening = false; if (btn) btn.removeAttribute('aria-busy'); }
+      state.notes = state.notes.filter(n => n.id !== id);
+      renderList();
+    } finally { if (itemEl) itemEl.removeAttribute('aria-busy'); }
   }
-  function openNew() { state.openNote = { id: null, title: '', content: '', created_at: null, updated_at: null, first_opened_at: null, timer_started_at: null, expires_at: null }; Nav.go('notes', 'editor'); }
-  async function save({ quiet = false } = {}) {
-    const n = state.openNote; if (!n || saving) return false;
-    const title = titleEl().value.trim().slice(0, 200) || null, content = contentEl().value;
-    if (!n.id && !title && !content.trim()) { dirty = false; return true; }
-    if (content.length > APP.maxNoteLength) { toast('This note is too long.', 'error'); return false; }
-    saving = true; updateSave();
+  function createNew() { state.openNote = { id: null, title: '', content: '', created_at: null, updated_at: null, expires_at: null }; Nav.go('notes', 'editor'); $('#noteTitle').focus({ preventScroll: true }); }
+  function upsertMeta(row) {
+    const { content, ...meta } = row;
+    const i = state.notes.findIndex(n => n.id === meta.id);
+    if (i >= 0) state.notes[i] = { ...state.notes[i], ...meta }; else state.notes.unshift(meta);
+    state.notes.sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+  }
+  function paintNoteInfo(n) {
+    const info = $('#noteInfo');
+    if (!n || !n.id) { info.textContent = 'Not saved yet.'; return; }
+    const exp = n.expires_at ? ` · Deletes in ${formatCountdown(Date.parse(n.expires_at) - serverNow())}` : '';
+    info.textContent = `Updated ${relativeDayTime(n.updated_at)}${exp}`;
+  }
+  function startCountdown() {
+    stopCountdown();
+    countdownTimer = setInterval(() => {
+      const n = state.openNote; if (!n || !n.expires_at) return;
+      if (isExpired(n.expires_at)) { toast('This note expired and was deleted.'); state.notes = state.notes.filter(x => x.id !== n.id); state.openNote = null; dirty = false; Nav.back(); return; }
+      paintNoteInfo(n);
+    }, 15000);
+  }
+  function stopCountdown() { clearInterval(countdownTimer); countdownTimer = null; }
+
+  async function save(quiet = false) {
+    const n = state.openNote; if (!n || saving) return;
+    const title = $('#noteTitle').value, content = $('#noteContent').value;
+    if (!n.id && !title.trim() && !content.trim()) { if (!quiet) toast('Write something before saving.'); return; }
+    if (content.length > APP.maxNoteLength) { toast(`Note is too long (max ${APP.maxNoteLength.toLocaleString()} characters).`, 'error'); return; }
+    saving = true; $('#noteSave').disabled = true;
     try {
       if (!n.id) {
-        const { error } = await sb.from('notes').insert({ title, content });
+        const { data, error } = await sb.from('notes').insert({ owner_id: state.user.id, title, content }).select().single();
         if (error) throw error;
-        const { data, error: e2 } = await sb.from('notes').select(NOTE_COLS).order('created_at', { ascending: false }).limit(1);
-        if (e2) throw e2;
-        if (data && data[0]) Object.assign(n, data[0]);
+        state.openNote = data; upsertMeta(data);
       } else {
-        const { error } = await sb.from('notes').update({ title, content }).eq('id', n.id);
+        const { data, error } = await sb.from('notes').update({ title, content }).eq('id', n.id).select().maybeSingle();
         if (error) throw error;
-        const { data, error: e2 } = await sb.from('notes').select(NOTE_COLS).eq('id', n.id).maybeSingle();
-        if (e2) throw e2;
         if (!data) throw codeError('note_gone');
-        Object.assign(n, data);
+        state.openNote = data; upsertMeta(data);
       }
-      n.title = title; n.content = content; dirty = false;
-      if (n.id) upsertListEntry(n);
-      if (state.openNote === n && state.currentSub === 'editor') { $('#noteDelete').hidden = !n.id; renderInfo(); renderHeader(); }
-      if (!quiet) toast('Saved', 'success', 1600);
-      return true;
-    } catch (e) { toast(friendlyError(e, 'Unable to save the note.'), 'error'); return false; }
-    finally { saving = false; updateSave(); }
+      dirty = false;
+      paintNoteInfo(state.openNote);
+      if (!quiet) toast('Saved.', 'success', 1800);
+    } catch (e) {
+      if (e && e.appCode === 'note_gone') { toast(APP_ERRORS.note_gone, 'error'); state.notes = state.notes.filter(x => x.id !== n.id); state.openNote = null; dirty = false; Nav.back(); }
+      else if (!quiet) toast(friendlyError(e, 'Unable to save note.'), 'error');
+    } finally { saving = false; $('#noteSave').disabled = false; }
   }
-  async function del() {
-    const n = state.openNote; if (!n || !n.id) return;
-    const ok = await UI.confirm({ title: 'Delete note?', text: 'This note will be permanently deleted.', confirmLabel: 'Delete', danger: true });
-    if (!ok) return;
-    const { error } = await sb.from('notes').delete().eq('id', n.id);
-    if (error) { toast(friendlyError(error, 'Unable to delete the note.'), 'error'); return; }
-    state.notes = state.notes.filter(x => x.id !== n.id); dirty = false; state.openNote = null; renderList(); Nav.back();
+  const autoSave = debounce(() => { if (dirty) save(true); }, 1500);
+
+  async function remove() {
+    const n = state.openNote; if (!n) return;
+    if (!n.id) { dirty = false; Nav.back(); return; }
+    if (!await UI.confirm({ title: 'Delete this note?', text: 'This cannot be undone.', confirmLabel: 'Delete', danger: true })) return;
+    try {
+      const { error } = await sb.from('notes').delete().eq('id', n.id);
+      if (error) throw error;
+      state.notes = state.notes.filter(x => x.id !== n.id);
+      state.openNote = null; dirty = false;
+      Nav.back();
+      toast('Note deleted.');
+    } catch (e) { toast(friendlyError(e, 'Unable to delete note.'), 'error'); }
   }
-  function leaveEditor() {
-    const wasDirty = dirty, n = state.openNote;
-    if (wasDirty && n) save({ quiet: false }).finally(() => { if (state.openNote === n && state.currentSub !== 'editor') state.openNote = null; });
-    else state.openNote = null;
-    dirty = false;
-  }
-  function tick() {
-    if (state.currentScreen !== 'notes') return;
-    const before = state.notes.length;
-    state.notes = state.notes.filter(n => !isExpired(n.expires_at));
-    if (state.notes.length !== before) renderList();
-    else state.notes.forEach(n => { const el = document.querySelector(`[data-timer="${n.id}"]`); if (el) el.textContent = timerText(n); });
-    const o = state.openNote;
-    if (o && o.expires_at && isExpired(o.expires_at) && state.currentSub === 'editor') { dirty = false; state.openNote = null; toast('This note has expired and was deleted.'); Nav.back(); }
-    else if (o && state.currentSub === 'editor') renderInfo();
-  }
-  function enter(sub) {
-    renderHeader();
-    if (state.auth.status !== 'signed_in') return;
-    if (!ticker) ticker = setInterval(tick, 30000);
-    if (sub === 'editor') { if (!state.openNote) { history.replaceState({ screen: 'notes' }, ''); state.currentSub = null; showList(); loadList(); } else showEditor(); }
-    else { showList(); loadList(); }
-  }
-  function reset() { state.notes = []; state.openNote = null; dirty = false; $('#notesList').replaceChildren(); setStatus(null); }
+
   function mount() {
-    $('#notesList').addEventListener('click', e => { const b = e.target.closest('[data-note]'); if (b) openNote(b.dataset.note, b); });
-    const mark = () => { dirty = true; updateSave(); };
-    titleEl().addEventListener('input', mark); contentEl().addEventListener('input', mark);
-    $('#noteEditor').addEventListener('submit', e => { e.preventDefault(); save(); });
-    $('#noteDelete').addEventListener('click', del);
+    $('#noteEditor').addEventListener('submit', e => { e.preventDefault(); autoSave.cancel(); save(false); });
+    $('#noteDelete').addEventListener('click', () => { autoSave.cancel(); remove(); });
+    for (const id of ['#noteTitle', '#noteContent']) $(id).addEventListener('input', () => { dirty = true; autoSave(); });
   }
-  return { mount, enter, reset, renderHeader, leaveEditor, openNew, loadList, tick };
+  return { mount, enter, leaveEditor, reset, renderHeader, createNew, loadList };
 })();
 
-/* =====================================================================
-18. WEB PUSH
-   ===================================================================== */
-const Push = (() => {
-  let reg = null;
-  const vapidReady = () => typeof VAPID_PUBLIC_KEY === 'string' && VAPID_PUBLIC_KEY.length > 40 && !VAPID_PUBLIC_KEY.includes('YOUR_');
-  const supported = () => window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
-  function canPrompt() { return supported() && vapidReady() && Notification.permission === 'default'; }
-  function keyBytes(b64) { const pad = '='.repeat((4 - (b64.length % 4)) % 4); const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); }
-  function sameKey(buf, bytes) { if (!buf) return false; const a = new Uint8Array(buf); return a.length === bytes.length && a.every((v, i) => v === bytes[i]); }
-  async function registration() {
-    if (reg) return reg;
-    if (!('serviceWorker' in navigator) || !window.isSecureContext) return null;
-    try { reg = await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { console.warn('service worker', e); reg = null; }
-    return reg;
-  }
-  async function subscribe() {
-    const r = await registration(); if (!r) throw codeError('push_unsupported');
-    const key = keyBytes(VAPID_PUBLIC_KEY);
-    let sub = await r.pushManager.getSubscription();
-    if (sub && sub.options && sub.options.applicationServerKey && !sameKey(sub.options.applicationServerKey, key)) { await sub.unsubscribe(); sub = null; }
-    if (!sub) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    const j = sub.toJSON();
-    const { error } = await sb.rpc('register_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_user_agent: String(navigator.userAgent || '').slice(0, 500) });
-    if (error) throw error;
-  }
-  async function enable() {
-    if (!supported() || !vapidReady()) { showSettings(); return; }
-    let perm;
-    try { perm = await Notification.requestPermission(); } catch { perm = Notification.permission; }
-    Chat.renderNotice();
-    if (perm === 'granted') { try { await subscribe(); toast('Notifications are on', 'success'); } catch (e) { toast(friendlyError(e, 'Unable to turn on notifications.'), 'error'); } }
-    else if (perm === 'denied') toast('Notifications are blocked. You can allow them in your browser’s site settings.', 'error', 5000);
-  }
-  function syncSilently() { if (supported() && vapidReady() && Notification.permission === 'granted' && sb && state.user) subscribe().catch(e => console.warn('push sync', e)); }
-  function showSettings() {
-    if (!supported()) return UI.info({ title: 'Notifications', text: isIOS() ? 'On iPhone, first add this app to your Home Screen (Share → Add to Home Screen), then open it from there to turn on notifications.' : 'This browser doesn’t support web notifications.' });
-    if (!vapidReady()) return UI.info({ title: 'Notifications', text: 'Notifications are not configured yet (missing public VAPID key in index.html).' });
-    const p = Notification.permission;
-    if (p === 'denied') return UI.info({ title: 'Notifications are blocked', text: 'To turn them on, allow notifications for this site in your browser settings, then reopen the app.' });
-    if (p === 'granted') return UI.info({ title: 'Notifications are on', text: 'You’ll get “New message” alerts. Message text is never included.', actions: [{ label: 'Refresh', primary: true, onSelect: () => subscribe().then(() => toast('Notifications refreshed', 'success')).catch(e => toast(friendlyError(e, 'Unable to refresh.'), 'error')) }] });
-    UI.info({ title: 'Turn on notifications?', text: 'You’ll be alerted when a new message arrives. Alerts only say “New message” — never the message itself. Your browser will ask for permission next.', actions: [{ label: 'Continue', primary: true, onSelect: enable }] });
-  }
-  function init() {
-    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
-    registration();
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open-home') Nav.goHome(); });
-    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
-  }
-  return { init, canPrompt, enable, syncSilently, showSettings };
-})();
+/* GLOBAL WIRING */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-action]'); if (!b) return;
+  const a = b.dataset.action;
+  if (a === 'go-panel') Nav.go('panel');
+  else if (a === 'panic-lock') Nav.goHome({ decoy: true });
+  else if (a === 'back') Nav.back();
+  else if (a === 'open-chat') Nav.go('chat');
+  else if (a === 'open-notes') Nav.go('notes');
+  else if (a === 'chat-menu') Chat.openMenu();
+  else if (a === 'attach') Chat.openAttachMenu();
+  else if (a === 'stickers') Chat.openStickerPicker();
+  else if (a === 'new-pill') Chat.toBottom();
+  else if (a === 'chat-retry') { state.messagesLoaded = false; Chat.enter(); }
+  else if (a === 'note-new') Notes.createNew();
+  else if (a === 'notes-retry') Notes.loadList();
+  else if (a === 'retry-init') Auth.init();
+});
 
-/* =====================================================================
-19. CONNECTION, VIEWPORT, VISIBILITY & AUTO-LOCK
-   ===================================================================== */
-const Connection = {
-  render() {
-    const b = $('#connBanner');
-    let text = '';
-    if (!navigator.onLine) text = 'You’re offline';
-    else if (state.realtimeStatus === 'reconnecting' && state.currentScreen !== 'home') text = 'Reconnecting…';
-    b.textContent = text; b.hidden = !text;
-  },
-  init() {
-    window.addEventListener('online', () => { state.connection.online = true; Connection.render(); if (state.auth.status === 'error') Auth.init(); Chat.reconcile(); });
-    window.addEventListener('offline', () => { state.connection.online = false; Connection.render(); });
-    Connection.render();
-  }
-};
-function initViewport() {
-  const vv = window.visualViewport; if (!vv) return;
-  const apply = () => { document.documentElement.style.setProperty('--app-height', `${Math.round(vv.height)}px`); if (vv.offsetTop) window.scrollTo(0, 0); Chat.keepBottom(); };
-  vv.addEventListener('resize', apply); vv.addEventListener('scroll', () => { if (vv.offsetTop) window.scrollTo(0, 0); });
-  apply();
-}
-function initVisibility() {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      Realtime.track(); LastSeen.touch(); Chat.onVisible(); Notes.tick(); Chat.refreshUnread();
-    } else {
-      Realtime.untrack(); LastSeen.touch(true); Chat.onHidden();
-      if (state.autoLockEnabled && state.unlocked && Date.now() > state.suppressAutoLockUntil) {
-        Nav.goHome({ decoy: true });
-      }
+document.addEventListener('submit', async e => {
+  const form = e.target.closest('.signin-form'); if (!form) return;
+  e.preventDefault();
+  const email = form.email.value.trim(), password = form.password.value;
+  const err = form.querySelector('.form-error'), btn = form.querySelector('button[type="submit"]');
+  err.textContent = '';
+  if (!email || !password) { err.textContent = 'Enter your email and password.'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try { await Auth.signIn(email, password); form.password.value = ''; }
+  catch (ex) { err.textContent = friendlyError(ex); }
+  finally { if (document.contains(btn)) { btn.disabled = false; btn.textContent = 'Sign in'; } }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !Lightbox.isOpen() && UI.isOpen()) { e.preventDefault(); UI.closeTop(); }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (state.autoLockEnabled && state.unlocked && Date.now() > state.suppressAutoLockUntil) {
+      Nav.goHome({ decoy: true });
     }
-  });
-  window.addEventListener('pagehide', () => {
-    LastSeen.touch(true);
-    if (state.autoLockEnabled && state.unlocked) Nav.goHome({ decoy: true });
-  });
+  } else {
+    LastSeen.beat();
+    if (state.unlocked) { Chat.syncMissed(); if (state.currentScreen === 'chat') Chat.markDeliveredAndSeen(); }
+  }
+});
+
+window.addEventListener('beforeunload', () => { Realtime.sendTyping(false); });
+
+if (window.visualViewport) {
+  const syncHeight = () => document.documentElement.style.setProperty('--app-height', `${window.visualViewport.height}px`);
+  window.visualViewport.addEventListener('resize', syncHeight);
+  syncHeight();
 }
 
-/* =====================================================================
-20. GLOBAL EVENTS + BOOT
-   ===================================================================== */
-function bindGlobalEvents() {
-  document.addEventListener('click', e => {
-    const t = e.target.closest('[data-action]'); if (!t || t.disabled) return;
-    switch (t.dataset.action) {
-      case 'go-panel': Nav.go('panel'); break;
-      case 'open-chat': Nav.go('chat'); break;
-      case 'open-notes': Nav.go('notes'); break;
-      case 'back': Nav.back(); break;
-      case 'panic-lock': Nav.goHome({ decoy: true }); break;
-      case 'retry-init': Auth.init(); break;
-      case 'retry-chat': Chat.retry(); break;
-      case 'retry-notes': Notes.loadList(); break;
-      case 'note-new': Notes.openNew(); break;
-      case 'chat-menu': Chat.openMenu(); break;
-      case 'attach': Chat.openAttachMenu(); break;
-      case 'stickers': Picker.openStickers(); break;
-      case 'context-cancel': Chat.cancelContext(); break;
-      case 'new-pill': Chat.scrollToBottom(true); break;
-      case 'notif-enable': Chat.dismissNotice(); Push.enable(); break;
-      case 'notif-later': Chat.dismissNotice(); break;
-      case 'retry-pending': Chat.retryPending(t.dataset.cid); break;
-      case 'discard-pending': Chat.discardPending(t.dataset.cid); break;
-      case 'jump-to': Chat.jumpTo(t.dataset.target); break;
-      case 'msg-more': { const m = t.closest('.msg[data-id]'); if (m) Chat.openActions(m.dataset.id); break; }
-      case 'toggle-reaction': Chat.toggleReaction(t.dataset.mid, t.dataset.emoji); break;
-      case 'open-photo': { const m = Chat.msg(t.dataset.mid); if (m) Lightbox.show(m.attachments, Number(t.dataset.index)); break; }
-      case 'open-file': { const m = Chat.msg(t.dataset.mid); if (m) Chat.openFile(m); break; }
-      default: break;
-    }
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !Lightbox.isOpen()) UI.closeTop(); });
-  document.addEventListener('submit', async e => {
-    const form = e.target.closest('.signin-form'); if (!form) return;
-    e.preventDefault();
-    const email = form.elements.email.value.trim(), password = form.elements.password.value;
-    const err = form.querySelector('.form-error'), btn = form.querySelector('button[type="submit"]');
-    err.textContent = '';
-    if (!email || !password) { err.textContent = 'Enter your email and password.'; return; }
-    if (btn.disabled) return;
-    btn.disabled = true; btn.textContent = 'Signing in…';
-    try { await Auth.signIn(email, password); }
-    catch (x) { err.textContent = friendlyError(x, 'Unable to sign in. Please try again.'); btn.disabled = false; btn.textContent = 'Sign in'; }
-  });
-}
+/* BOOT */
+Calculator.mount({
+  onAccess() {
+    Nav.reveal();
+    if (state.auth.status === 'signed_in') { Conversation.load().catch(() => {}); }
+  }
+});
+Lightbox.mount();
+Chat.mount();
+Notes.mount();
+Nav.init();
+Auth.init();
 
-function init() {
-  Calculator.mount({
-    onInput: () => { if (state.currentScreen === 'home' && state.unlocked) Nav.lock(); },
-    onAccess: () => Nav.reveal()
-  });
-  Lightbox.mount(); Chat.mount(); Picker.mount(); Notes.mount();
-  bindGlobalEvents(); Connection.init(); initViewport(); initVisibility();
-  App.renderGates();
-  Nav.init();
-  Auth.init();
-  Push.init();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(e => console.warn(e)));
 }
-init();
 </script>
 </body>
 </html>
