@@ -1366,6 +1366,14 @@ const Realtime = (() => {
       })
       .on('presence', { event: 'sync' }, syncPresence)
       .on('broadcast', { event: 'typing' }, p => onTyping(p.payload))
+      .on('broadcast', { event: 'msg_new' }, p => {
+        if (p && p.payload && p.payload.msg) Chat.onRemoteInsert(p.payload.msg);
+      })
+      .on('broadcast', { event: 'wp_alert' }, p => {
+        if (p && p.payload && p.payload.user_id && p.payload.user_id !== (state.user && state.user.id)) {
+          showTopBanner(Chat.partnerDisplayName(), 'Come to WP', 3000);
+        }
+      })
       .subscribe(async status => {
         if (channel !== nextChannel) return;
         if (status === 'SUBSCRIBED') {
@@ -1417,7 +1425,15 @@ const Realtime = (() => {
     if (!channel || state.realtimeStatus !== 'connected' || !state.user) return;
     channel.send({ type: 'broadcast', event: 'typing', payload: { user_id: state.user.id, is_typing } }).catch(() => {});
   }
-  return { connect, disconnect, refreshAuth, sendTyping, syncPresence };
+  function sendInstantMessage(msg) {
+    if (!channel || state.realtimeStatus !== 'connected' || !state.user) return;
+    channel.send({ type: 'broadcast', event: 'msg_new', payload: { msg } }).catch(() => {});
+  }
+  function sendWpAlert() {
+    if (!channel || state.realtimeStatus !== 'connected' || !state.user) return;
+    channel.send({ type: 'broadcast', event: 'wp_alert', payload: { user_id: state.user.id } }).catch(() => {});
+  }
+  return { connect, disconnect, refreshAuth, sendTyping, sendInstantMessage, sendWpAlert, syncPresence };
 })();
 
 const LastSeen = (() => {
@@ -1599,6 +1615,9 @@ const Chat = (() => {
     for (const l of byMsg.values()) l.sort((a, b) => a.position - b.position);
     for (const r of rows || []) {
       if (isExpired(r.expires_at)) { state.messages.delete(r.id); continue; }
+      if (r.client_message_id && state.messages.has(`opt-${r.client_message_id}`)) {
+        state.messages.delete(`opt-${r.client_message_id}`);
+      }
       const ex = state.messages.get(r.id);
       const attachments = byMsg.has(r.id) ? byMsg.get(r.id) : (ex ? ex.attachments : []);
       state.messages.set(r.id, { ...ex, ...r, attachments });
@@ -1732,7 +1751,7 @@ const Chat = (() => {
       if (sys) frag.append(renderSystemRow(m, sys));
       else frag.append(renderMessage(m));
     }
-    for (const p of pending) frag.append(renderPending(p));
+    for (const p of pending) if (p.status === 'failed') frag.append(renderPending(p));
     listEl().replaceChildren(frag);
     if (toEnd) toBottom();
   }
@@ -2099,14 +2118,37 @@ const Chat = (() => {
 
   async function enqueue(spec) {
     const clientId = uuid();
-    const entry = { clientId, ...spec, status: 'sending', progress: 10 };
+    const nowIso = new Date().toISOString();
+    const maxSeq = Array.from(state.messages.values()).reduce((m, r) => Math.max(m, Number(r.seq) || 0), 0);
+    const optimistic = {
+      id: `opt-${clientId}`,
+      seq: maxSeq + 1,
+      conversation_id: state.conversation && state.conversation.id,
+      sender_id: state.user && state.user.id,
+      kind: spec.kind,
+      body: spec.kind === 'text' ? spec.body : null,
+      reply_to_message_id: spec.replyTo || null,
+      client_message_id: clientId,
+      created_at: nowIso,
+      delivered_at: null,
+      seen_at: null,
+      expires_at: null,
+      edited_at: null,
+      deleted_for_everyone_at: null,
+      deleted_for_everyone: false,
+      reactions: {},
+      attachments: [],
+      _optimistic: true
+    };
+    state.messages.set(optimistic.id, optimistic);
+    const entry = { clientId, optId: optimistic.id, ...spec, status: 'sending', progress: 10 };
     state.pending.set(clientId, entry);
     renderMessages({ toEnd: true });
-    await transmit(entry);
+    if (spec.kind === 'text') Realtime.sendInstantMessage(optimistic);
+    transmit(entry);
   }
   async function transmit(entry) {
-    entry.status = 'sending'; entry.progress = 10;
-    renderMessages();
+    entry.status = 'sending';
     try {
       if (!state.conversation) await Conversation.load();
       let payload = [];
@@ -2120,13 +2162,12 @@ const Chat = (() => {
             it.uploaded = await Attachments.upload(blob, {
               name: it.sticker ? `${it.sticker.id}.png` : it.file.name,
               mime, kind: entry.kind,
-              onProgress: pct => { entry.progress = Math.round(((i + pct / 100) / total) * 85); renderMessages(); }
+              onProgress: pct => { entry.progress = Math.round(((i + pct / 100) / total) * 85); }
             });
           }
           payload.push(it.uploaded);
         }
       }
-      entry.progress = 92; renderMessages();
       const { data, error } = await sb.rpc('send_chat_message', {
         p_conversation_id: state.conversation.id,
         p_kind: entry.kind,
@@ -2137,15 +2178,21 @@ const Chat = (() => {
       });
       if (error) throw error;
       state.pending.delete(entry.clientId);
-      const atts = entry.kind !== 'text' ? await attachmentsFor([data.id]) : [];
+      if (entry.optId) state.messages.delete(entry.optId);
       const msgRow = (state.presence.partnerOnline && !data.delivered_at)
         ? { ...data, delivered_at: new Date().toISOString() }
         : data;
-      merge([msgRow], atts);
+      merge([msgRow], null);
       renderMessages({ toEnd: true });
+      if (entry.kind !== 'text') {
+        attachmentsFor([data.id]).then(atts => {
+          if (atts.length) { merge([msgRow], atts); renderMessages({ toEnd: stick && atBottom() }); }
+        }).catch(() => {});
+      }
       if (entry.kind === 'text') Ntfy.notify(entry.body);
       else Ntfy.notify(`Sent a ${entry.kind}`);
     } catch (e) {
+      if (entry.optId) state.messages.delete(entry.optId);
       entry.status = 'failed';
       renderMessages();
       toast(friendlyError(e, 'Message could not be sent.'), 'error');
@@ -2376,7 +2423,8 @@ const Chat = (() => {
     );
     wpRow.addEventListener('click', () => {
       handle && handle.close();
-      showTopBanner('Come to WP', 'Alert sent — switching to WhatsApp', 3000);
+      toast('Come to WP alert sent to partner', 'success', 2000);
+      Realtime.sendWpAlert();
       Ntfy.notify('Come to WP');
       enqueue({ kind: 'text', body: 'Come to WP', replyTo: null }).catch(() => {});
     });
@@ -2444,7 +2492,7 @@ const Chat = (() => {
     });
   }
   return {
-    mount, enter, leave, reset, renderHeader, toBottom, jumpTo,
+    mount, enter, leave, reset, renderHeader, partnerDisplayName, toBottom, jumpTo,
     onRemoteInsert, onRemoteUpdate, onRemoteDelete, onAttachmentChange,
     onRealtimeReady, onReconnect, backfillDelivered, refreshUnread, markDeliveredAndSeen,
     openAttachMenu, openStickerPicker, openMenu
