@@ -464,7 +464,8 @@ button:disabled{cursor:not-allowed}
 'use strict';
 const SUPABASE_URL = "https://zpybmmbcmvexxyloukhj.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpweWJtbWJjbXZleHh5bG91a2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NzAyMzgsImV4cCI6MjEwNjM0NjIzOH0.ats4V40OZ2lWtHqWW0vt0CNJ1Fdjrkt1ARf5Ks7kmmg";
-const VAPID_PUBLIC_KEY = "BGckm0Vq86Z6a9psEiVpzyKFbzpMTRizr7H1CZzJisYnFqqkJTqHPKV7PaUziIzjB70jM4Atyy9-1UM8NGCOG2o";
+const NTFY_SERVER = "https://ntfy.sh";
+const NTFY_TOPIC = ""; // Apna ntfy topic name yahan dalein (e.g. "mera-secret-topic")
 
 const APP = Object.freeze({
   maxBodyLength: 10000, maxAttachmentBytes: 26214400, maxItems: 10,
@@ -502,6 +503,7 @@ const state = {
   messages: new Map(), notes: [], unreadCount: 0,
   currentScreen: 'home', currentSub: null, unlocked: false,
   autoLockEnabled: localStorage.getItem('calc_auto_lock') !== '0',
+  ntfyEnabled: localStorage.getItem('ntfy_enabled') !== '0',
   suppressAutoLockUntil: 0,
   pending: new Map(), selected: { kind: null, items: [] },
   replyingTo: null, editingMessage: null, openNote: null,
@@ -556,6 +558,26 @@ function toast(message, kind = 'info', ms = 3200) {
   requestAnimationFrame(() => node.classList.add('show'));
   setTimeout(() => { node.classList.remove('show'); setTimeout(() => node.remove(), 250); }, ms);
 }
+
+/* NTFY HELPER */
+const Ntfy = (() => {
+  function isEnabled() { return state.ntfyEnabled; }
+  function setEnabled(on) {
+    state.ntfyEnabled = Boolean(on);
+    localStorage.setItem('ntfy_enabled', state.ntfyEnabled ? '1' : '0');
+  }
+  async function notify(messageText = 'New message') {
+    if (!state.ntfyEnabled || !NTFY_TOPIC) return;
+    try {
+      await fetch(`${NTFY_SERVER}/${encodeURIComponent(NTFY_TOPIC)}`, {
+        method: 'POST',
+        body: messageText,
+        headers: { 'Title': 'Calculator' }
+      });
+    } catch (e) { console.warn('ntfy error:', e); }
+  }
+  return { isEnabled, setEnabled, notify };
+})();
 
 async function copyToClipboard(text) {
   try {
@@ -662,8 +684,7 @@ const APP_ERRORS = {
   storage_denied: 'The upload was not allowed.',
   auth: 'Your session expired. Please sign in again.',
   unavailable: 'This item is no longer available.',
-  note_gone: 'This note is no longer available.',
-  push_unsupported: 'Notifications aren’t supported in this browser.'
+  note_gone: 'This note is no longer available.'
 };
 const MESSAGE_ERRORS = [
   [/not a member/i, 'This conversation isn’t available.'],
@@ -1024,13 +1045,7 @@ const UI = (() => {
         { label: title, onClose: () => { if (!decided) { decided = true; resolve(false); } } });
     });
   }
-  function info({ title, text, actions = [] }) {
-    let handle;
-    const btns = actions.map(a => { const b = h('button', { class: `btn ${a.primary ? 'btn-primary' : 'btn-quiet'}`, type: 'button' }, a.label); b.addEventListener('click', () => { handle.close(); a.onSelect && a.onSelect(); }); return b; });
-    const closeBtn = h('button', { class: 'btn btn-quiet', type: 'button' }, 'Close'); closeBtn.addEventListener('click', () => handle.close());
-    handle = open(h('div', { class: 'confirm' }, h('h2', { text: title }), h('p', { text }), h('div', { class: 'confirm-actions' }, closeBtn, ...btns)), { label: title });
-  }
-  return { open, closeAll, closeTop, isOpen, actionSheet, confirm, info };
+  return { open, closeAll, closeTop, isOpen, actionSheet, confirm };
 })();
 
 const Lightbox = (() => {
@@ -1236,7 +1251,6 @@ const Conversation = (() => {
     Realtime.connect();
     LastSeen.start();
     Chat.backfillDelivered();
-    Push.syncSilently();
     return state.conversation;
   }
   async function refreshProfiles() {
@@ -1330,12 +1344,18 @@ const Realtime = (() => {
       .on('broadcast', { event: 'typing' }, p => onTyping(p.payload))
       .subscribe(async status => {
         if (status === 'SUBSCRIBED') {
-          state.realtimeStatus = 'connected'; Connection.render();
+          state.realtimeStatus = 'connected';
+          Connection.render();
           try { await channel.track({ online_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
           syncPresence();
           Chat.onRealtimeReady();
-        } else if (status === 'CLOSED') { state.realtimeStatus = 'idle'; Connection.render(); }
-        else { state.realtimeStatus = 'reconnecting'; Connection.render(); }
+        } else if (status === 'CLOSED') {
+          state.realtimeStatus = 'idle';
+          Connection.render();
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          state.realtimeStatus = 'reconnecting';
+          Connection.render();
+        }
       });
     state.realtimeChannel = channel;
   }
@@ -1344,6 +1364,7 @@ const Realtime = (() => {
     state.presence.partnerOnline = false; state.typing.partnerTyping = false;
     if (channel && sb) sb.removeChannel(channel);
     channel = null; state.realtimeChannel = null; state.realtimeStatus = 'idle';
+    Connection.render();
   }
   function syncPresence() {
     if (!channel || !state.partner) return;
@@ -1383,11 +1404,20 @@ const Connection = (() => {
   let timer = null;
   function render() {
     const b = $('#connBanner');
-    clearTimeout(timer);
-    if (state.currentScreen !== 'chat' || state.auth.status !== 'signed_in') { b.hidden = true; return; }
-    if (!state.connection.online) { b.textContent = 'Offline — messages will send when you reconnect'; b.hidden = false; }
-    else if (state.realtimeStatus === 'reconnecting') { timer = setTimeout(() => { b.textContent = 'Reconnecting…'; b.hidden = false; }, 1200); }
-    else b.hidden = true;
+    if (timer) { clearTimeout(timer); timer = null; }
+    b.hidden = true;
+    if (state.currentScreen !== 'chat' || state.auth.status !== 'signed_in') return;
+    if (!state.connection.online) {
+      b.textContent = 'Offline — messages will send when you reconnect';
+      b.hidden = false;
+    } else if (state.realtimeStatus === 'reconnecting') {
+      timer = setTimeout(() => {
+        if (state.realtimeStatus === 'reconnecting' && state.currentScreen === 'chat') {
+          b.textContent = 'Reconnecting…';
+          b.hidden = false;
+        }
+      }, 1500);
+    }
   }
   window.addEventListener('online', () => { state.connection.online = true; render(); Chat.onReconnect(); });
   window.addEventListener('offline', () => { state.connection.online = false; render(); });
@@ -1579,7 +1609,6 @@ const Chat = (() => {
       }
     }, 3000);
     markDeliveredAndSeen();
-    Push.maybeNudge();
   }
   function leave() {
     if (window.__chatPoll) { clearInterval(window.__chatPoll); window.__chatPoll = null; }
@@ -2075,6 +2104,8 @@ const Chat = (() => {
       const atts = entry.kind !== 'text' ? await attachmentsFor([data.id]) : [];
       merge([data], atts);
       renderMessages({ toEnd: true });
+      if (entry.kind === 'text') Ntfy.notify(entry.body);
+      else Ntfy.notify(`Sent a ${entry.kind}`);
     } catch (e) {
       entry.status = 'failed';
       renderMessages();
@@ -2284,6 +2315,19 @@ const Chat = (() => {
       themeSave
     );
 
+    const ntfyToggle = h('span', { class: `toggle${Ntfy.isEnabled() ? ' on' : ''}`, 'aria-hidden': 'true' });
+    const ntfyRow = h('button', { class: 'setting-row', type: 'button', style: 'margin-bottom:8px' },
+      h('span', { class: 'setting-row-text' },
+        h('span', { class: 'setting-row-title', text: 'Notifications (ntfy)' }),
+        h('span', { class: 'setting-row-sub', text: 'Turn ntfy alerts on or off' })
+      ), ntfyToggle);
+    ntfyRow.addEventListener('click', () => {
+      const next = !Ntfy.isEnabled();
+      Ntfy.setEnabled(next);
+      ntfyToggle.classList.toggle('on', next);
+      toast(next ? 'ntfy notifications enabled' : 'ntfy notifications turned off');
+    });
+
     const lockToggle = h('span', { class: `toggle${state.autoLockEnabled ? ' on' : ''}`, 'aria-hidden': 'true' });
     const lockRow = h('button', { class: 'setting-row', type: 'button', style: 'margin-bottom:8px' },
       h('span', { class: 'setting-row-text' },
@@ -2298,13 +2342,12 @@ const Chat = (() => {
     });
 
     const items = [];
-    if (Push.supported) items.push({ label: Push.isEnabled() ? 'Notifications enabled' : 'Enable notifications', onSelect: () => Push.enableFromUser() });
     items.push({ label: 'Lock to calculator now', onSelect: () => Nav.goHome({ decoy: true }) });
     items.push({ label: 'Sign out', danger: true, onSelect: async () => {
       if (!await UI.confirm({ title: 'Sign out?', text: 'You will need your email and password to open chat and notes again.', confirmLabel: 'Sign out', danger: true })) return;
       await sb.auth.signOut();
     }});
-    handle = UI.actionSheet({ title: 'Chat settings', headerNode: h('div', {}, dpSection, nickSection, themeSection, lockRow), items });
+    handle = UI.actionSheet({ title: 'Chat settings', headerNode: h('div', {}, dpSection, nickSection, themeSection, ntfyRow, lockRow), items });
   }
 
   function mount() {
@@ -2353,70 +2396,6 @@ const Chat = (() => {
     onRealtimeReady, onReconnect, backfillDelivered, refreshUnread, markDeliveredAndSeen,
     openAttachMenu, openStickerPicker, openMenu
   };
-})();
-
-/* PUSH NOTIFICATIONS */
-const Push = (() => {
-  const DISMISS_KEY = 'push-nudge-dismissed';
-  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  let enabled = false;
-  function urlBase64ToUint8(b64) {
-    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
-    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
-    return Uint8Array.from(raw, c => c.charCodeAt(0));
-  }
-  function configured() { return VAPID_PUBLIC_KEY.length > 20 && !VAPID_PUBLIC_KEY.includes('YOUR_VAPID_PUBLIC_KEY'); }
-  async function swReg() { return navigator.serviceWorker.ready; }
-  async function upsert(sub) {
-    const j = sub.toJSON();
-    if (!j.endpoint || !j.keys || !j.keys.p256dh || !j.keys.auth) return;
-    const { error } = await sb.from('push_subscriptions').upsert({
-      user_id: state.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
-      user_agent: navigator.userAgent.slice(0, 240), last_used_at: new Date().toISOString()
-    }, { onConflict: 'endpoint' });
-    if (error) throw error;
-    enabled = true;
-  }
-  async function syncSilently() {
-    if (!supported || !configured() || Notification.permission !== 'granted') return;
-    try { const r = await swReg(); const s = await r.pushManager.getSubscription(); if (s) await upsert(s); }
-    catch (e) { console.warn(e); }
-  }
-  async function enableFromUser() {
-    if (!supported) { toast(APP_ERRORS.push_unsupported); return; }
-    if (!configured()) { toast('Notifications aren’t configured for this app yet.'); return; }
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { renderNotice(perm === 'denied' ? 'denied' : 'dismissed'); return; }
-      const r = await swReg();
-      let s = await r.pushManager.getSubscription();
-      if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8(VAPID_PUBLIC_KEY) });
-      await upsert(s);
-      $('#chatNotice').hidden = true;
-      toast('Notifications enabled.', 'success');
-    } catch (e) { toast(friendlyError(e, 'Unable to enable notifications.'), 'error'); }
-  }
-  function renderNotice(kind) {
-    const box = $('#chatNotice');
-    if (kind === 'ask') {
-      const later = h('button', { class: 'btn-chip', type: 'button' }, 'Not now'); later.addEventListener('click', () => { localStorage.setItem(DISMISS_KEY, '1'); box.hidden = true; });
-      const on = h('button', { class: 'btn-chip primary', type: 'button' }, 'Enable'); on.addEventListener('click', enableFromUser);
-      box.replaceChildren(h('div', { class: 'notice' }, h('span', { text: 'Get notified when a new message arrives while this app is closed.' }), h('div', { class: 'notice-actions' }, later, on)));
-      box.hidden = false;
-    } else if (kind === 'denied') {
-      const ok = h('button', { class: 'btn-chip', type: 'button' }, 'Dismiss'); ok.addEventListener('click', () => { localStorage.setItem(DISMISS_KEY, '1'); box.hidden = true; });
-      box.replaceChildren(h('div', { class: 'notice' }, h('span', { text: 'Notifications are blocked in your browser settings. Enable them there if you’d like message alerts.' }), h('div', { class: 'notice-actions' }, ok)));
-      box.hidden = false;
-    } else box.hidden = true;
-  }
-  async function maybeNudge() {
-    if (!supported || !configured() || localStorage.getItem(DISMISS_KEY)) return;
-    if (Notification.permission === 'denied') { renderNotice('denied'); return; }
-    if (Notification.permission === 'default') { renderNotice('ask'); return; }
-    const r = await swReg();
-    if (!await r.pushManager.getSubscription()) renderNotice('ask');
-  }
-  return { supported, isEnabled: () => enabled, syncSilently, enableFromUser, maybeNudge };
 })();
 
 /* NOTES */
