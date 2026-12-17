@@ -9,6 +9,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Simple</title>
 <style>
@@ -1324,15 +1325,18 @@ const Conversation = (() => {
 
 /* REALTIME */
 const Realtime = (() => {
-  let channel = null, typingTimer = null, offlineCheck = null;
+  let channel = null, typingTimer = null, offlineCheck = null, retryTimer = null;
   function refreshAuth(token) { if (!sb || !token) return; try { Promise.resolve(sb.realtime.setAuth(token)).catch(e => console.warn(e)); } catch (e) { console.warn(e); } }
   function connect() {
-    if (!sb || !state.conversation || !state.user) return;
-    disconnect();
+    if (!sb || !state.conversation || !state.user || !state.connection.online) return;
+    clearTimeout(retryTimer);
+    if (channel && sb) { sb.removeChannel(channel); channel = null; }
     refreshAuth(state.session && state.session.access_token);
     const convId = state.conversation.id, filter = `conversation_id=eq.${convId}`;
-    channel = sb.channel(`conversation:${convId}`, { config: { private: false, presence: { key: state.user.id }, broadcast: { self: false } } });
-    channel
+    const nextChannel = sb.channel(`conversation:${convId}`, { config: { private: false, presence: { key: state.user.id }, broadcast: { self: false } } });
+    channel = nextChannel;
+    state.realtimeChannel = nextChannel;
+    nextChannel
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter }, p => Chat.onRemoteInsert(p.new))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter }, p => Chat.onRemoteUpdate(p.new))
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, p => Chat.onRemoteDelete(p.old))
@@ -1343,24 +1347,33 @@ const Realtime = (() => {
       .on('presence', { event: 'sync' }, syncPresence)
       .on('broadcast', { event: 'typing' }, p => onTyping(p.payload))
       .subscribe(async status => {
+        if (channel !== nextChannel) return;
         if (status === 'SUBSCRIBED') {
+          clearTimeout(retryTimer);
           state.realtimeStatus = 'connected';
           Connection.render();
-          try { await channel.track({ online_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
+          try { await nextChannel.track({ online_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
           syncPresence();
           Chat.onRealtimeReady();
         } else if (status === 'CLOSED') {
           state.realtimeStatus = 'idle';
           Connection.render();
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          state.realtimeStatus = 'reconnecting';
-          Connection.render();
+          if (state.realtimeStatus !== 'reconnecting') {
+            state.realtimeStatus = 'reconnecting';
+            Connection.render();
+          }
+          clearTimeout(retryTimer);
+          retryTimer = setTimeout(() => {
+            if (channel === nextChannel && state.connection.online && state.unlocked && state.user) {
+              connect();
+            }
+          }, 4000);
         }
       });
-    state.realtimeChannel = channel;
   }
   function disconnect() {
-    clearTimeout(typingTimer); clearTimeout(offlineCheck);
+    clearTimeout(typingTimer); clearTimeout(offlineCheck); clearTimeout(retryTimer);
     state.presence.partnerOnline = false; state.typing.partnerTyping = false;
     if (channel && sb) sb.removeChannel(channel);
     channel = null; state.realtimeChannel = null; state.realtimeStatus = 'idle';
@@ -1412,11 +1425,11 @@ const Connection = (() => {
       b.hidden = false;
     } else if (state.realtimeStatus === 'reconnecting') {
       timer = setTimeout(() => {
-        if (state.realtimeStatus === 'reconnecting' && state.currentScreen === 'chat') {
+        if (state.realtimeStatus === 'reconnecting' && state.currentScreen === 'chat' && state.connection.online) {
           b.textContent = 'Reconnecting…';
           b.hidden = false;
         }
-      }, 1500);
+      }, 9000);
     }
   }
   window.addEventListener('online', () => { state.connection.online = true; render(); Chat.onReconnect(); });
@@ -2102,7 +2115,10 @@ const Chat = (() => {
       if (error) throw error;
       state.pending.delete(entry.clientId);
       const atts = entry.kind !== 'text' ? await attachmentsFor([data.id]) : [];
-      merge([data], atts);
+      const msgRow = (state.presence.partnerOnline && !data.delivered_at)
+        ? { ...data, delivered_at: new Date().toISOString() }
+        : data;
+      merge([msgRow], atts);
       renderMessages({ toEnd: true });
       if (entry.kind === 'text') Ntfy.notify(entry.body);
       else Ntfy.notify(`Sent a ${entry.kind}`);
