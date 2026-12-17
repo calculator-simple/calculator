@@ -277,6 +277,12 @@ button:disabled{cursor:not-allowed}
 .note-actions{display:flex;gap:8px}
 
 .conn-banner{position:absolute;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:600;background:var(--text);color:var(--bg);box-shadow:var(--shadow);white-space:nowrap}
+.top-banner{position:fixed;top:calc(var(--st) + 12px);left:50%;transform:translate(-50%,-150%);z-index:100;width:min(92vw,420px);display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 10px 32px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.3,1.1),opacity .25s var(--ease)}
+.top-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.top-banner-icon{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;font-size:1.15rem}
+.top-banner-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.top-banner-title{font-weight:700;font-size:.94rem;line-height:1.2}
+.top-banner-text{font-size:.86rem;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toasts{position:fixed;left:50%;bottom:calc(var(--sb) + 92px);transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(92vw,420px);pointer-events:none}
 .toast{max-width:100%;padding:11px 16px;border-radius:14px;background:var(--text);color:var(--bg);font-size:.92rem;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;white-space:pre-line}
 .toast.show{opacity:1;transform:none}
@@ -446,6 +452,7 @@ button:disabled{cursor:not-allowed}
   </div>
   <div id="overlayLayer"></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="top-banner" id="topBanner" role="alert" aria-live="assertive"><div class="top-banner-icon" aria-hidden="true">🔔</div><div class="top-banner-body"><div class="top-banner-title" id="topBannerTitle">Alert</div><div class="top-banner-text" id="topBannerText"></div></div></div>
 </div>
 
 <template id="tpl-signin">
@@ -558,6 +565,19 @@ function toast(message, kind = 'info', ms = 3200) {
   $('#toasts').append(node);
   requestAnimationFrame(() => node.classList.add('show'));
   setTimeout(() => { node.classList.remove('show'); setTimeout(() => node.remove(), 250); }, ms);
+}
+
+let topBannerTimer = null;
+function showTopBanner(title, text, ms = 3000) {
+  const el = $('#topBanner');
+  if (!el) return;
+  $('#topBannerTitle').textContent = title || 'Notification';
+  $('#topBannerText').textContent = text || '';
+  clearTimeout(topBannerTimer);
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  topBannerTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
 
 /* NTFY HELPER */
@@ -1995,6 +2015,9 @@ const Chat = (() => {
       else { renderMessages(); unseen += 1; renderNewPill(); }
     }
     if (!mine) {
+      if (row.kind === 'text' && /^come to wp$/i.test(String(row.body || '').trim())) {
+        showTopBanner(partnerDisplayName(), 'Come to WP', 3000);
+      }
       if (state.currentScreen === 'chat' && document.visibilityState === 'visible') markDeliveredAndSeen();
       else {
         sb.rpc('mark_messages_delivered', { p_conversation_id: state.conversation.id }).catch(() => {});
@@ -2353,7 +2376,7 @@ const Chat = (() => {
     );
     wpRow.addEventListener('click', () => {
       handle && handle.close();
-      toast('Come to WP — pop-up alert sent', 'info', 3000);
+      showTopBanner('Come to WP', 'Alert sent — switching to WhatsApp', 3000);
       Ntfy.notify('Come to WP');
       enqueue({ kind: 'text', body: 'Come to WP', replyTo: null }).catch(() => {});
     });
