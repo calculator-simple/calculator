@@ -2344,6 +2344,20 @@ const Chat = (() => {
       toast(next ? 'ntfy notifications enabled' : 'ntfy notifications turned off');
     });
 
+    const wpRow = h('button', { class: 'setting-row', type: 'button', style: 'margin-bottom:8px' },
+      h('span', { class: 'setting-row-text' },
+        h('span', { class: 'setting-row-title', text: 'Come to WP' }),
+        h('span', { class: 'setting-row-sub', text: '3s pop-up alert to switch to WhatsApp' })
+      ),
+      h('span', { class: 'btn-chip primary', style: 'pointer-events:none' }, 'Send')
+    );
+    wpRow.addEventListener('click', () => {
+      handle && handle.close();
+      toast('Come to WP — pop-up alert sent', 'info', 3000);
+      Ntfy.notify('Come to WP');
+      enqueue({ kind: 'text', body: 'Come to WP', replyTo: null }).catch(() => {});
+    });
+
     const lockToggle = h('span', { class: `toggle${state.autoLockEnabled ? ' on' : ''}`, 'aria-hidden': 'true' });
     const lockRow = h('button', { class: 'setting-row', type: 'button', style: 'margin-bottom:8px' },
       h('span', { class: 'setting-row-text' },
@@ -2363,7 +2377,7 @@ const Chat = (() => {
       if (!await UI.confirm({ title: 'Sign out?', text: 'You will need your email and password to open chat and notes again.', confirmLabel: 'Sign out', danger: true })) return;
       await sb.auth.signOut();
     }});
-    handle = UI.actionSheet({ title: 'Chat settings', headerNode: h('div', {}, dpSection, nickSection, themeSection, ntfyRow, lockRow), items });
+    handle = UI.actionSheet({ title: 'Chat settings', headerNode: h('div', {}, dpSection, nickSection, themeSection, ntfyRow, wpRow, lockRow), items });
   }
 
   function mount() {
