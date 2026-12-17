@@ -1312,7 +1312,7 @@ const Realtime = (() => {
     disconnect();
     refreshAuth(state.session && state.session.access_token);
     const convId = state.conversation.id, filter = `conversation_id=eq.${convId}`;
-    channel = sb.channel(`conversation:${convId}`, { config: { private: true, presence: { key: state.user.id }, broadcast: { self: false } } });
+    channel = sb.channel(`conversation:${convId}`, { config: { private: false, presence: { key: state.user.id }, broadcast: { self: false } } });
     channel
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter }, p => Chat.onRemoteInsert(p.new))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter }, p => Chat.onRemoteUpdate(p.new))
@@ -1563,10 +1563,17 @@ const Chat = (() => {
       if (stick) toBottom();
     }
     startExpiry();
+    if (window.__chatPoll) clearInterval(window.__chatPoll);
+    window.__chatPoll = setInterval(() => {
+      if (state.currentScreen === 'chat' && document.visibilityState === 'visible') {
+        syncMissed();
+      }
+    }, 3000);
     markDeliveredAndSeen();
     Push.maybeNudge();
   }
   function leave() {
+    if (window.__chatPoll) { clearInterval(window.__chatPoll); window.__chatPoll = null; }
     clearInterval(expiryTimer); expiryTimer = null;
     clearTimeout(stopTypingTimer);
     Realtime.sendTyping(false);
@@ -1615,15 +1622,16 @@ const Chat = (() => {
   }
   async function syncMissed() {
     if (!state.conversation || !state.messagesLoaded) return;
-    const cur = sorted(), tail = cur[cur.length - 1];
     try {
-      let q = sb.from('messages').select(MSG_COLS).eq('conversation_id', state.conversation.id).order('seq', { ascending: true }).limit(100);
-      if (tail) q = q.gt('seq', tail.seq);
-      const { data, error } = await q;
+      const { data, error } = await sb.from('messages')
+        .select(MSG_COLS)
+        .eq('conversation_id', state.conversation.id)
+        .order('seq', { ascending: false })
+        .limit(20);
       if (error) throw error;
       const rows = data || [];
       if (rows.length) {
-        const atts = await attachmentsFor(rows.map(r => r.id));
+        const atts = await attachmentsFor(rows.filter(r => r.kind !== 'text').map(r => r.id));
         merge(rows, atts);
         renderMessages({ toEnd: stick });
       }
@@ -2024,7 +2032,7 @@ const Chat = (() => {
     entry.status = 'sending'; entry.progress = 10;
     renderMessages();
     try {
-      await Conversation.load();
+      if (!state.conversation) await Conversation.load();
       let payload = [];
       if (entry.kind !== 'text') {
         const items = entry.items, total = items.length;
@@ -2182,7 +2190,6 @@ const Chat = (() => {
       )
     );
 
-    // Nickname Section
     const nickInput = h('input', { class: 'nick-input', type: 'text', maxlength: '40', placeholder: 'Enter nickname…', value: (state.partner && state.partner.display_name) || '' });
     const nickSave = h('button', { class: 'btn btn-primary', type: 'button', style: 'height:42px;padding:0 14px' }, 'Save');
     nickSave.addEventListener('click', async () => {
@@ -2203,7 +2210,6 @@ const Chat = (() => {
       h('div', { class: 'nick-row' }, nickInput, nickSave)
     );
 
-    // Chat Theme & Bubble Colour Section
     const curTheme = (state.conversation && state.conversation.theme) || {};
     const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
     const bgPicker = h('input', { type: 'color', value: curTheme.bg || (isDark ? '#0c0c0f' : '#f4f4f6') });
@@ -2267,7 +2273,6 @@ const Chat = (() => {
       themeSave
     );
 
-    // Auto-lock toggle
     const lockToggle = h('span', { class: `toggle${state.autoLockEnabled ? ' on' : ''}`, 'aria-hidden': 'true' });
     const lockRow = h('button', { class: 'setting-row', type: 'button', style: 'margin-bottom:8px' },
       h('span', { class: 'setting-row-text' },
@@ -2629,3 +2634,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 </body>
 </html>
+```[cite: 8]
