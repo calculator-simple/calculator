@@ -41,7 +41,7 @@ button:disabled{cursor:not-allowed}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
 
-#app{height:var(--app-height,100dvh);display:flex;flex-direction:column;position:relative}
+#app{height:var(--app-height,100dvh);display:flex;flex-direction:column;position:relative;will-change:transform}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;padding:var(--st) var(--sr) 0 var(--sl)}
 .screen.is-entering{animation:screen-in .2s var(--ease)}
 @keyframes screen-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1996,6 +1996,7 @@ const Chat = (() => {
     const reply = state.replyingTo ? state.replyingTo.id : null;
     inputEl().value = ''; sizeInput(); cancelContext();
     clearTimeout(stopTypingTimer); Realtime.sendTyping(false);
+    inputEl().focus({ preventScroll: true });
     await enqueue({ kind: 'text', body: raw, replyTo: reply });
   }
   async function submitEdit() {
@@ -2298,7 +2299,11 @@ const Chat = (() => {
       if (s.scrollTop < 120) loadOlder();
     }, { passive: true });
     $('#chatComposer').addEventListener('submit', e => { e.preventDefault(); handleSubmit(); });
+    $('#sendBtn').addEventListener('pointerdown', e => e.preventDefault());
     const i = inputEl();
+    i.addEventListener('focus', () => {
+      setTimeout(() => { if (state.currentScreen === 'chat') Chat.toBottom(); }, 250);
+    });
     i.addEventListener('input', () => {
       sizeInput(); updateSend();
       if (state.editingMessage) return;
@@ -2589,8 +2594,19 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', () => { Realtime.sendTyping(false); });
 
 if (window.visualViewport) {
-  const syncHeight = () => document.documentElement.style.setProperty('--app-height', `${window.visualViewport.height}px`);
+  const syncHeight = () => {
+    const vv = window.visualViewport;
+    document.documentElement.style.setProperty('--app-height', `${vv.height}px`);
+    const appEl = document.getElementById('app');
+    if (appEl) {
+      appEl.style.transform = `translateY(${vv.offsetTop}px)`;
+    }
+    if (state.currentScreen === 'chat') {
+      Chat.toBottom();
+    }
+  };
   window.visualViewport.addEventListener('resize', syncHeight);
+  window.visualViewport.addEventListener('scroll', syncHeight);
   syncHeight();
 }
 
