@@ -1246,7 +1246,12 @@ const Conversation = (() => {
       const m = data.find(p => p.id === state.user.id);
       const p = data.find(p => p.id === state.partner.id);
       if (m) state.myProfile = m;
-      if (p) { state.partner = p; Chat.renderHeader(); }
+      if (p) {
+        state.partner = p;
+        const recent = p.last_seen_at && (Date.now() - Date.parse(p.last_seen_at)) < 45000;
+        if (recent) state.presence.partnerOnline = true;
+        Chat.renderHeader();
+      }
     }
   }
   async function refreshTheme() {
@@ -1327,6 +1332,7 @@ const Realtime = (() => {
         if (status === 'SUBSCRIBED') {
           state.realtimeStatus = 'connected'; Connection.render();
           try { await channel.track({ online_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
+          syncPresence();
           Chat.onRealtimeReady();
         } else if (status === 'CLOSED') { state.realtimeStatus = 'idle'; Connection.render(); }
         else { state.realtimeStatus = 'reconnecting'; Connection.render(); }
@@ -1357,7 +1363,7 @@ const Realtime = (() => {
     if (!channel || state.realtimeStatus !== 'connected' || !state.user) return;
     channel.send({ type: 'broadcast', event: 'typing', payload: { user_id: state.user.id, is_typing } }).catch(() => {});
   }
-  return { connect, disconnect, refreshAuth, sendTyping };
+  return { connect, disconnect, refreshAuth, sendTyping, syncPresence };
 })();
 
 const LastSeen = (() => {
@@ -1486,9 +1492,11 @@ const Chat = (() => {
     const name = partnerDisplayName();
     title.textContent = name;
     paintAvatar(av, state.partner, name);
+    const recentSeen = state.partner.last_seen_at && (Date.now() - Date.parse(state.partner.last_seen_at)) < 45000;
+    const isOnline = Boolean(state.presence.partnerOnline || recentSeen);
     let text = '', online = false;
     if (state.typing.partnerTyping) { text = 'typing…'; online = true; }
-    else if (state.presence.partnerOnline) { text = 'online'; online = true; }
+    else if (isOnline) { text = 'online'; online = true; }
     else if (state.partner.last_seen_at) text = `last seen ${relativeDayTime(state.partner.last_seen_at)}`;
     pres.textContent = text;
     pres.className = online ? 'chat-presence online' : 'chat-presence';
@@ -1549,6 +1557,7 @@ const Chat = (() => {
       setStatus({ spinner: true });
       try {
         await Conversation.load();
+        await Conversation.refreshProfiles();
         await loadLatest();
         state.messagesLoaded = true;
         renderMessages({ toEnd: true });
@@ -1623,6 +1632,8 @@ const Chat = (() => {
   async function syncMissed() {
     if (!state.conversation || !state.messagesLoaded) return;
     try {
+      Realtime.syncPresence();
+      await Conversation.refreshProfiles();
       const { data, error } = await sb.from('messages')
         .select(MSG_COLS)
         .eq('conversation_id', state.conversation.id)
@@ -2634,4 +2645,3 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 </body>
 </html>
-```[cite: 8]
